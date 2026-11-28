@@ -172,7 +172,7 @@ button,.choice,.tile,.point{touch-action:manipulation;-webkit-tap-highlight-colo
 .card{max-height:calc(100dvh - 20px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text;}
 #hud{top:max(6px,env(safe-area-inset-top));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));gap:4px;z-index:3;}
 #tip{bottom:calc(6px + env(safe-area-inset-bottom));}
-#mobileControls{display:none;position:fixed;inset:0;z-index:8;pointer-events:none;touch-action:none;}
+#mobileControls{display:none;visibility:hidden;position:fixed;inset:0;z-index:8;pointer-events:none;touch-action:none;}
 #mobileControls .mc{position:absolute;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #ffffff70;color:white;font-weight:900;background:#18365ecb;box-shadow:0 5px 15px #0009;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
 #mobileControls .mc:active,#mobileControls .mc.active{background:#43b8ebdf;transform:scale(.96)}
 #mcPause{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:48px;height:48px;border-radius:14px;font-size:25px;z-index:2;}
@@ -354,12 +354,22 @@ body.joy-game #mcActions button{pointer-events:auto!important}
 body.joy-game #mcHint{display:none!important}
 #landscapeNotice{display:none!important}
 #game{touch-action:none!important}
-</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="matigry-build" content="8.8"><script>window.addEventListener('error',e=>{console.error('[МатИгры 8.8] Runtime:',e.message,e.filename,e.lineno)});window.addEventListener('unhandledrejection',e=>console.error('[МатИгры 8.8] Promise:',e.reason));</script></head><body><canvas id="game" tabindex="0"></canvas><div id="hud"><div class="pill level-pill" id="levelName">🎮 Игра 1</div><div class="pill health-pill">❤️ <span id="hp">100</span>/100<div class="hp-meter"><div id="hpfill"></div></div></div><div class="pill">🪙 <span id="gold">0</span></div><div class="pill">📦 <span id="chests">0</span>/<span id="chestTotal">3</span></div><div class="pill">🚪 <span id="door">Закрыта</span></div><div class="pill"><span id="killLabel">🎯</span> <span id="kills">0</span><span id="killSeparator">/</span><span id="enemyTotal">7</span></div><div class="pill" id="tankStatus" style="display:none">🚨 Танков на карте: <span id="tankCount">0</span></div><div class="pill cp-pill">🔮 <span id="checkpoint">Вход</span></div></div><div id="toast"></div><div id="spaceAction"><p id="spaceActionText"></p><button class="btn" id="spaceActionButton">🚀 Продолжить</button></div><div id="squidAction"><p id="squidActionText">🚩 Математическая станция</p><button class="btn" id="squidActionButton">🧪 Войти в мастерскую (E)</button></div><div id="tip">WASD — движение · Мышь + ЛКМ — стрелять · E — взаимодействовать</div><main id="coordWorld" aria-label="Глава 12 — интерактивные координаты"></main><main id="academyWorld" aria-label="Интерактивные математические главы 13–17"></main><button id="globalGameMenu" type="button" aria-label="Открыть меню игры">☰ Меню</button><div id="mobileControls" aria-label="Сенсорное управление">
+
+/* Prevent a one-frame flash of the legacy arrow pad during startup, menu and transitions. */
+body:not(.game-running) #mobileControls,body:not(.game-running) #tankControls{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.game-running #mobileControls{visibility:visible}
+/* v9.1: a real full-screen loading layer masks the old canvas/HUD during startup and level switches. */
+#appLoader{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#1c365b 0,#101a31 36%,#0a1020 78%);color:#fff;transition:opacity .18s ease;touch-action:none}
+#appLoader.hidden{opacity:0;pointer-events:none}
+.loader-card{width:min(520px,88vw);padding:30px 24px;border:2px solid #8fd3ff;border-radius:24px;background:#132846e8;box-shadow:0 18px 70px #0008;text-align:center}
+.loader-logo{font-size:clamp(34px,9vw,58px);font-weight:950;letter-spacing:-1px}.loader-sub{margin-top:8px;color:#cfe8ff;font-weight:750}.loader-spinner{width:56px;height:56px;margin:24px auto 14px;border:7px solid #527399;border-top-color:#ffd45d;border-radius:50%;animation:loaderSpin .8s linear infinite}@keyframes loaderSpin{to{transform:rotate(360deg)}}
+body.app-loading #hud,body.app-loading #globalGameMenu,body.app-loading #mobileControls,body.app-loading #tankControls,body.app-loading #tip{visibility:hidden!important}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="matigry-build" content="9.1"><script>window.addEventListener('error',e=>{console.error('[МатИгры 9.1] Runtime:',e.message,e.filename,e.lineno)});window.addEventListener('unhandledrejection',e=>console.error('[МатИгры 9.1] Promise:',e.reason));</script></head><body class="app-loading"><div id="appLoader" aria-live="polite"><div class="loader-card"><div class="loader-logo">🎮 МатИгры</div><div class="loader-spinner"></div><div class="loader-sub" id="loaderText">Загружаем игру…</div></div></div><canvas id="game" tabindex="0"></canvas><div id="hud"><div class="pill level-pill" id="levelName">🎮 Игра 1</div><div class="pill health-pill">❤️ <span id="hp">100</span>/100<div class="hp-meter"><div id="hpfill"></div></div></div><div class="pill">🪙 <span id="gold">0</span></div><div class="pill">📦 <span id="chests">0</span>/<span id="chestTotal">3</span></div><div class="pill">🚪 <span id="door">Закрыта</span></div><div class="pill"><span id="killLabel">🎯</span> <span id="kills">0</span><span id="killSeparator">/</span><span id="enemyTotal">7</span></div><div class="pill" id="tankStatus" style="display:none">🚨 Танков на карте: <span id="tankCount">0</span></div><div class="pill cp-pill">🔮 <span id="checkpoint">Вход</span></div></div><div id="toast"></div><div id="spaceAction"><p id="spaceActionText"></p><button class="btn" id="spaceActionButton">🚀 Продолжить</button></div><div id="squidAction"><p id="squidActionText">🚩 Математическая станция</p><button class="btn" id="squidActionButton">🧪 Войти в мастерскую (E)</button></div><div id="tip">WASD — движение · Мышь + ЛКМ — стрелять · E — взаимодействовать</div><main id="coordWorld" aria-label="Глава 12 — интерактивные координаты"></main><main id="academyWorld" aria-label="Интерактивные математические главы 13–17"></main><button id="globalGameMenu" type="button" aria-label="Открыть меню игры">☰ Меню</button><div id="mobileControls" aria-label="Сенсорное управление">
 <button class="mc" id="mcPause" aria-label="Пауза">☰</button>
 <div id="mcPad"><button class="mc" id="mcUp" data-hold="ArrowUp" aria-label="Вверх">▲</button><button class="mc" id="mcLeft" data-hold="ArrowLeft" aria-label="Влево">◀</button><button class="mc" id="mcRight" data-hold="ArrowRight" aria-label="Вправо">▶</button><button class="mc" id="mcDown" data-hold="ArrowDown" aria-label="Вниз">▼</button></div>
 <div id="mcAim" aria-label="Прицел танка"><button class="mc" id="mcAimUp" data-aim="up" aria-label="Прицел вверх">▲</button><button class="mc" id="mcAimLeft" data-aim="left" aria-label="Прицел влево">◀</button><button class="mc" id="mcAimRight" data-aim="right" aria-label="Прицел вправо">▶</button><button class="mc" id="mcAimDown" data-aim="down" aria-label="Прицел вниз">▼</button></div><div id="mcActions"><button class="mc" id="mcInteract" aria-label="Взаимодействие">✦</button><button class="mc" id="mcJump" aria-label="Прыжок">⤒</button><button class="mc" id="mcFire" aria-label="Стрелять">🎯</button></div><span id="mcHint">Управляй двумя пальцами</span></div><div id="modal"><div class="card" id="panel"></div></div><div id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="card" id="pausePanel"></div></div><script>
 (()=>{'use strict';
-const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),modal=document.querySelector('#modal'),panel=document.querySelector('#panel'),pauseModal=document.querySelector('#pauseModal'),pausePanel=document.querySelector('#pausePanel');let W=innerWidth,H=innerHeight;function resize(){const w=Math.max(1,Math.round(window.visualViewport?.width||innerWidth)),h=Math.max(1,Math.round(window.visualViewport?.height||innerHeight));if(canvas.width!==w||canvas.height!==h){W=canvas.width=w;H=canvas.height=h}else{W=w;H=h}}addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);resize();
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),modal=document.querySelector('#modal'),panel=document.querySelector('#panel'),pauseModal=document.querySelector('#pauseModal'),pausePanel=document.querySelector('#pausePanel');const appLoader=document.querySelector('#appLoader'),loaderText=document.querySelector('#loaderText');function showAppLoader(msg='Загружаем игру…'){if(loaderText)loaderText.textContent=msg;document.body.classList.add('app-loading');if(appLoader){appLoader.style.display='flex';appLoader.classList.remove('hidden')}}function hideAppLoader(){document.body.classList.remove('app-loading');appLoader?.classList.add('hidden');setTimeout(()=>{if(appLoader?.classList.contains('hidden'))appLoader.style.display='none'},260)}let W=innerWidth,H=innerHeight;function resize(){const w=Math.max(1,Math.round(window.visualViewport?.width||innerWidth)),h=Math.max(1,Math.round(window.visualViewport?.height||innerHeight));if(canvas.width!==w||canvas.height!==h){W=canvas.width=w;H=canvas.height=h}else{W=w;H=h}}addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);resize();
 const TILE=64,MW=24,MH=16;let walls=new Set();const key=(x,y)=>x+','+y;function wall(x,y){walls.add(key(x,y))}
 // The original chapter is preserved in the original save fields. Chapter 2 uses a nested save.
 const original={gold:0,chests:[],door:false,kills:0,finished:false,checkpoint:0,defeatedEnemies:[]};
@@ -543,7 +553,7 @@ const skyObstacles=[
 ];
 let skyDistance=skyCheckpoints[progress.checkpoint]||0,skyY=360,skyVelocity=0,skyMode='flight',skyRoomStage=0,skyRoomPlayer={x:95,y:210},skyRoomEnemy=null,skyRoomBullets=[],skyRoomShot=0;
 let carAngle=0,carSpeed=0,carBoost=0,roadLastCheckpoint=progress.checkpoint;
-let skyFlapQueued=false,skyNextStation=0,skyMisses=0;
+let skyFlapQueued=false,skyNextStation=0,skyMisses=0,skyPortalVisibleFor=0,skyPortalArmed=false,skyRoomFrozen=false;
 // Chapter 6 has its own boss arena. Chapter 7 keeps its original red/green-light game.
 // Chapters 8 and 9: separate, self-contained arcade engines.
 // Both retain chapter completion, checkpoint saves and per-run randomization.
@@ -1504,13 +1514,14 @@ if(level===6)serpentStart(progress.chests.length);
 
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const hud=()=>{document.querySelector('#hp').textContent=Math.ceil(player.hp);const fill=document.querySelector('#hpfill');fill.style.width=player.hp+'%';fill.classList.toggle('low',player.hp<=30);document.querySelector('#gold').textContent=state.gold;document.querySelector('#chests').textContent=progress.chests.length;document.querySelector('#door').textContent=level===6?(bonusMode==='play'?'Битва':bonusMode==='station'?'Портал открыт':'Финал'):level===3?'Полёт':level===5?(spaceMode==='flight'?'Полёт':spaceMode==='dock'?'Стыковка':'Готов к полёту'):level===7?(bonusMode==='station'?'Войди в мастерскую':bonusMode==='end'?'Финал':'Беги к воротам'):level===8?(dashMode==='run'?'Прыжки':'Ворота'):level===9?(bounceMode==='run'?'Лабиринт':'Замок'):level===10?(runnerMode==='run'?'Гонка':runnerMode==='station'?'Пит-стоп':'Финиш'):level===11?'Поглощение':level===12?'Чертежи':level>=13?'Станции':level>=6?'Станции':(progress.door?'Открыта':'Закрыта');document.querySelector('#killLabel').textContent=level===6?'🐍 Волна:':level===4?'🛡️ Уничтожено:':level===10?'🏃':level===11?'🕳️':level===12?'📍':level>=13?'🧠':'🎯';document.querySelector('#killSeparator').textContent=level===4?'':'/';document.querySelector('#kills').textContent=level===6?Math.min(3,progress.chests.length+1):level===3?Math.round(skyDistance):level===8?Math.round(dashX):level===9?Math.round(bounceX):level===10?Math.round(runnerX):level===11?Math.floor(holeMass):level===12?(progress.placed||[]).length:level>=13?progress.chests.length:level>=6?Math.round(bonusDistance):level===5?Math.round(spaceDistance):progress.kills;document.querySelector('#enemyTotal').textContent=level===6?'3':level===4?'':level===3?'4890 м':level===7?SQUID_FINISH+' м':level===8?DASH_FINISH+' м':level===9?BOUNCE_FINISH+' м':level===10?RUNNER_FINISH+' м':level===11?HOLE_GOAL+' массы':level===12?'точки':level>=13?'5 станций':level>=6?'3550 м':level===5?'27090 м':TOTAL_ENEMIES;document.querySelector('#tankStatus').style.display=level===4?'block':'none';document.querySelector('#tankCount').textContent=level===4?(typeof tankEnemyList!=='undefined'&&tankBattleStarted?tankEnemyList.filter(e=>e.hp>0).length:'Тренировка'):0;document.querySelector('#levelName').textContent=['','⛏️ 1. Шахта','❄️ 2. Лёд','🛩️ 3. Небо','🛡️ 4. Битва двух лагерей','🚀 5. Космос','🐍 6. Змеиный босс','🚦 7. Красный свет','⚡ 8. Геометрический рывок','🟠 9. Bounce','🏃 10. Раннер','🕳️ 11. Чёрная дыра','📐 12. Координаты','⚡ 13. Степени','🛗 14. Лифт','🏭 15. Факториал','🌱 16. Фибоначчи','🪞 17. Знаки','📏 18. Модуль'][level];document.querySelector('#chestTotal').textContent=chests.length;document.querySelector('#checkpoint').textContent=checkpoints[progress.checkpoint].name};hud();
+const hud=()=>{document.querySelector('#hp').textContent=Math.ceil(player.hp);const fill=document.querySelector('#hpfill');fill.style.width=player.hp+'%';fill.classList.toggle('low',player.hp<=30);document.querySelector('#gold').textContent=state.gold;document.querySelector('#chests').textContent=progress.chests.length;document.querySelector('#door').textContent=level===6?(bonusMode==='play'?'Битва':bonusMode==='station'?'Портал открыт':'Финал'):level===3?'Полёт':level===5?(spaceMode==='flight'?'Полёт':spaceMode==='dock'?'Стыковка':'Готов к полёту'):level===7?(bonusMode==='station'?'Войди в мастерскую':bonusMode==='end'?'Финал':'Беги к воротам'):level===8?(dashMode==='run'?'Прыжки':'Ворота'):level===9?(bounceMode==='run'?'Лабиринт':'Замок'):level===10?(runnerMode==='run'?'Гонка':runnerMode==='station'?'Пит-стоп':'Финиш'):level===11?'Поглощение':level===12?'Чертежи':level>=13?'Станции':level>=6?'Станции':(progress.door?'Открыта':'Закрыта');document.querySelector('#killLabel').textContent=level===6?'🐍 Волна:':level===4?'🛡️ Уничтожено:':level===10?'🏃':level===11?'🕳️':level===12?'📍':level>=13?'🧠':'🎯';document.querySelector('#killSeparator').textContent=level===4?'':'/';document.querySelector('#kills').textContent=level===6?Math.min(3,progress.chests.length+1):level===3?Math.round(skyDistance):level===8?Math.round(dashX):level===9?Math.round(bounceX):level===10?Math.round(runnerX):level===11?Math.floor(holeMass):level===12?(progress.placed||[]).length:level>=13?progress.chests.length:level>=6?Math.round(bonusDistance):level===5?Math.round(spaceDistance):progress.kills;document.querySelector('#enemyTotal').textContent=level===6?'3':level===4?'':level===3?'4890 м':level===7?SQUID_FINISH+' м':level===8?DASH_FINISH+' м':level===9?BOUNCE_FINISH+' м':level===10?RUNNER_FINISH+' м':level===11?HOLE_GOAL+' массы':level===12?'точки':level>=13?'5 станций':level>=6?'3550 м':level===5?'27090 м':TOTAL_ENEMIES;document.querySelector('#tankStatus').style.display=level===4?'block':'none';document.querySelector('#tankCount').textContent=level===4?'Тренировка':0;document.querySelector('#levelName').textContent=['','⛏️ 1. Шахта','❄️ 2. Лёд','🛩️ 3. Небо','🛡️ 4. Битва двух лагерей','🚀 5. Космос','🐍 6. Змеиный босс','🚦 7. Красный свет','⚡ 8. Геометрический рывок','🟠 9. Bounce','🏃 10. Раннер','🕳️ 11. Чёрная дыра','📐 12. Координаты','⚡ 13. Степени','🛗 14. Лифт','🏭 15. Факториал','🌱 16. Фибоначчи','🪞 17. Знаки','📏 18. Модуль'][level];document.querySelector('#chestTotal').textContent=chests.length;document.querySelector('#checkpoint').textContent=checkpoints[progress.checkpoint].name};hud();
 function show(html){
  viewToken++;
  // All enemies and their projectiles freeze during mathematical exercises.
  // Remove existing tank shells so the child cannot be hit on leaving the task.
  if(level===4&&!paused){enemyBullets=[];carSpeed=0}
  paused=true;mouse.down=false;panel.innerHTML=html;modal.classList.add('show');
+ mcRelease();document.body.classList.remove('joy-game','tank-game','tank-touch');
 }
 function close(){
  viewToken++;modal.classList.remove('show');paused=false;
@@ -2114,16 +2125,18 @@ const skyLessons=[
 function skyPuzzle(){
  const stage=skyRoomStage;
  if(state.sky.cleared.includes(stage)){toast('Задача уже пройдена. Иди к зелёному порталу!');return}
+ // Freeze the entire room before the modal is created. This is deliberately redundant with show()/loop pause.
+ skyRoomFrozen=true;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[];mouse.down=false;keys={};player.inv=Math.max(player.inv,6);
  quizSeries('🏰 Башня облаков · '+(stage+1),
-  'Пройди испытания в комнате. После этого заработаешь золото и откроешь следующую точку восстановления.',
+  'Полёт и вся комната полностью остановлены, пока ты решаешь. После испытаний откроется следующая точка восстановления.',
   generateLegacyLessons('sky',stage),()=>{
     if(!state.sky.cleared.includes(stage)){
       state.sky.cleared.push(stage);state.sky.cleared.sort((a,b)=>a-b);
       state.sky.chests=[...state.sky.cleared];state.sky.checkpoint=Math.max(state.sky.checkpoint,stage+1);
       player.hp=100;reward(100,'Башня покорена! Точка восстановления открыта!');save();hud();
     }
-    close();toast('🔮 Сохранено! Иди к зелёному порталу в комнате.');
-  });
+    skyRoomFrozen=false;close();player.inv=Math.max(player.inv,4);skyRoomBullets=[];mouse.down=false;toast('🔮 Сохранено! Иди к зелёному порталу в комнате.');
+  },{onLeave:()=>{skyRoomFrozen=false;skyRoomBullets=[];player.inv=Math.max(player.inv,3);}});
 }
 const roadLessons=[
  [
@@ -2348,10 +2361,13 @@ function vennSeries(title,tasks,onFinish,opts={}){
 function skyRoomRect(){return {x:Math.max(14,(W-Math.min(820,W-32))/2),y:Math.max(104,(H-Math.min(480,H-138))/2+28),w:Math.min(820,W-32),h:Math.min(480,H-138)}}
 function skyEnterRoom(stage){
  skyMode='room';skyRoomStage=stage;const r=skyRoomRect();
+ // Entering a room is an atomic transition: flight physics and pending flap are stopped immediately.
+ skyVelocity=0;skyFlapQueued=false;skyPortalVisibleFor=0;skyPortalArmed=false;skyRoomFrozen=false;
+ player.inv=Math.max(player.inv,5);damageFlash=0;
  skyRoomPlayer={x:Math.max(65,r.w*.15),y:r.h*.55};
  skyRoomEnemy={x:r.w*.42,y:r.h*.65,hp:3,phase:0,shot:1.4};
- skyRoomBullets=[];skyVelocity=0;mouse.down=false;keys={};
- toast('🏰 Комната испытаний! WASD — ходить, E — открыть сундук.');
+ skyRoomBullets=[];mouse.down=false;keys={};
+ toast('🏰 Комната испытаний! Полёт остановлен. Подойди к сундуку и реши задачу.');
 }
 function skyInteract(){
  if(skyMode!=='room')return;
@@ -2382,13 +2398,29 @@ function updateSky(dt){
   }
   if(dead)return;
   const stage=state.sky.cleared.length;
-  if(stage<3){const next=Math.max(skyStations[stage],skyNextStation||0);if(skyDistance>=next){
-   const targetY=H*.48,within=Math.abs(skyY-targetY)<Math.max(88,H*.16);
-   if(within){skyDistance=next;skyNextStation=0;skyEnterRoom(stage)}
-   else{skyMisses++;skyNextStation=next+900;toast('🏰 Пропустил замок! Он появится снова. Лети ближе к центру!')}
-  }}
+  if(stage<3){
+   // A room can only be entered when its VISIBLE portal is actually touched.
+   // Missing it reschedules the SAME room at a visible position later.
+   const next=skyNextStation>0?skyNextStation:skyStations[stage];
+   const playerX=Math.max(140,Math.min(228,W*.28));
+   const portalX=playerX+next-skyDistance;
+   const portalY=H/2;
+   // A portal cannot catch the plane before the child has actually seen it on screen.
+   const portalVisible=portalX>58&&portalX<W-58;
+   if(portalVisible)skyPortalVisibleFor+=dt;else if(portalX>playerX)skyPortalVisibleFor=0;
+   skyPortalArmed=portalVisible&&skyPortalVisibleFor>=.55;
+   const hitPortal=skyPortalArmed&&Math.hypot(portalX-playerX,(portalY-skyY)*.78)<31;
+   if(hitPortal){
+     skyDistance=next;skyNextStation=0;skyPortalVisibleFor=0;skyPortalArmed=false;skyEnterRoom(stage);
+   }else if(portalX<playerX-70){
+     skyMisses++;skyNextStation=next+Math.max(900,W+360);skyPortalVisibleFor=0;skyPortalArmed=false;
+     toast('🏰 Комната пропущена. Она появится снова позже — войди точно в светящийся центр.');
+   }
+  }
   if(stage>=3&&skyDistance>=skyFinish){skyDistance=skyFinish;state.sky.finished=true;save();win()}
  }else{
+  // While a math task is open nothing in the room is allowed to move or hurt the player.
+  if(skyRoomFrozen||paused||modal.classList.contains('show')||pauseMenuOpen)return;
   const r=skyRoomRect();
   const dx=Math.abs(tankJoy.x)>.08?tankJoy.x:Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
   const dy=Math.abs(tankJoy.y)>.08?tankJoy.y:Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
@@ -2667,9 +2699,12 @@ function drawSky(){
    for(let yy=28;yy<top-24;yy+=67)circle(x+25,yy,9,'#b3fccc');
    for(let yy=bottom+30;yy<H;yy+=67)circle(x-15,yy,9,'#b3fccc');
   }
-  for(let i=0;i<3;i++){
-   const x=playerX+skyStations[i]-skyDistance;
-   if(x>-90&&x<W+90){circle(x,H/2,34,'#9b68e4');circle(x,H/2,22,'#f9df75');text('🏰',x,H/2+9,29);text('КОМНАТА '+(i+1),x,H/2-47,14,'#174161')}
+  // Render exactly the portal whose collision is checked, including retries.
+  const stage=state.sky.cleared.length;
+  if(stage<3){
+   const next=skyNextStation>0?skyNextStation:skyStations[stage];
+   const x=playerX+next-skyDistance;
+   if(x>-90&&x<W+90){const armed=skyPortalArmed;circle(x,H/2,42,armed?'#8554df':'#7a7f9d');circle(x,H/2,26,armed?'#ffe46f':'#c8cbd8');circle(x,H/2,13,armed?'#fff6c5':'#edf0f5');text('🏰',x,H/2+9,29);text(armed?'ЛЕТИ В ЦЕНТР':'КОМНАТА '+(stage+1),x,H/2-52,14,armed?'#6b4200':'#174161')}
   }
   const endX=playerX+skyFinish-skyDistance;
   if(endX>-80&&endX<W+80){circle(endX,H/2,47,'#f3b745');text('🏁',endX,H/2+13,35);}
@@ -2729,7 +2764,9 @@ function interact(){
 function canEnterLevel(n){return levelUnlocked(n)}
 function changeLevel(n){
  if(!canEnterLevel(n)){toast('🔒 Глава пока закрыта. Включи тестовый режим в меню, чтобы проверить её.');return}
- state.activeLevel=n;save();location.reload();
+ resetAllGameTouches();showAppLoader('Загружаем '+chapterNames[n]+'…');state.activeLevel=n;save();
+ // Let Safari paint the loader before navigation. This prevents the stale chapter-1 UI flash.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>location.reload()));
 }
 const chapterNames=['','⛏️ Заброшенная шахта','❄️ Ледяная пещера','🛩️ Небесный коридор','🛡️ Битва двух лагерей','🚀 Космический экспресс','🐍 Змеиный босс','🚦 Игра на выбывание','⚡ Геометрический рывок','🟠 Лабиринт Bounce','🏃 Дорога риска','🕳️ Город чёрных дыр','📐 Звёздный картограф','⚡ Кузница степеней','🛗 Лифт координат','🏭 Фабрика факториалов','🌱 Сад Фибоначчи','🪞 Лаборатория знаков','📏 Экспедиция к нулю'];
 function chapterButtons(prefix){
@@ -2880,17 +2917,17 @@ mcTap('#mcJump',down=>{if(down)mcDispatch('Space',true);else mcDispatch('Space',
 mcTap('#mcInteract',down=>{if(down)mcDispatch('KeyE',true);else mcDispatch('KeyE',false)});
 mcTap('#mcFire',down=>{if(down){squidAudioUnlock();mouse.down=true;if(isMobileCombat())mobileApplyAim();else{mouse.x=W*.75;mouse.y=H*.5}if(level===3&&skyMode==='flight')skyFlapQueued=true;if(level===5)spaceShotQueued=true;if(level===8)dashJumpQueued=true;if(level===9)bounceJumpQueued=true;if(level===10&&runnerMode==='run')runnerJumpQueued=true;}else mouse.down=false});
 document.querySelector('#mcPause').addEventListener('click',e=>{e.preventDefault();mcRelease();if(pauseMenuOpen)closePause();else openPause()});
-function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11&&!modal.classList.contains('show');document.body.classList.toggle('tank-game',level===4&&gameplay);document.body.classList.toggle('joy-game',isTouchDevice&&[1,2,6,7,8,9,11].includes(level)&&gameplay);document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?'flight':level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
+function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11&&!modal.classList.contains('show');document.body.classList.toggle('tank-game',level===4&&gameplay);document.body.classList.toggle('joy-game',isTouchDevice&&[1,2,6,7,8,9,11].includes(level)&&gameplay);document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);document.body.classList.toggle('game-running',gameplay);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?'flight':level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
  const jump=document.querySelector('#mcJump'),fire=document.querySelector('#mcFire'),act=document.querySelector('#mcInteract');
  jump.hidden=!['flight','runner','platform'].includes(mode);fire.hidden=['runner','coord'].includes(mode);act.hidden=['flight','runner','space'].includes(mode);
  jump.textContent=mode==='flight'?'🪽':'⤒';fire.textContent=mode==='space'?'⚡':'🎯';
  document.querySelector('#mcUp').hidden=mode==='space'||mode==='runner';document.querySelector('#mcDown').hidden=mode==='space'||mode==='runner';
  document.querySelector('#mcHint').textContent=mode==='runner'?'◀ ▶ двигаться · ⤒ прыгать':mode==='flight'?'⤒ взмах крыльев':mode==='space'?'◀ ▶ полоса · ⚡ выстрел':'Стрелки — движение · ✦ действие';
 }
-setInterval(mcRefresh,180);document.addEventListener('visibilitychange',()=>{if(document.hidden)mcRelease()});
+mcRefresh();setInterval(mcRefresh,180);document.addEventListener('visibilitychange',()=>{if(document.hidden)mcRelease()});
 // The academy uses an in-game number pad; no system keyboard covers the puzzle.
 academyWorld.addEventListener('click',e=>{const b=e.target.closest('[data-numkey]');if(!b)return;e.preventDefault();const input=academyWorld.querySelector('#acAnswer');if(!input)return;const n=b.dataset.numkey;input.value=n==='⌫'?input.value.slice(0,-1):n==='−'?(input.value.startsWith('-')?input.value.slice(1):'-'+input.value):input.value+n;input.dispatchEvent(new Event('input',{bubbles:true}));});
-addEventListener('keydown',e=>{if(!e.repeat)squidAudioUnlock();if(e.code==='Escape'){e.preventDefault();if(!e.repeat){if(pauseMenuOpen)closePause();else openPause()}return}if(pauseMenuOpen)return;if(!paused&&!dead&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){document.querySelector('#tip').textContent='WASD / стрелки — движение · Esc — пауза';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!e.repeat&&!paused&&!dead&&level===8&&(e.code==='Space'||e.code==='ArrowUp'))dashJumpQueued=true;
+addEventListener('keydown',e=>{if(!e.repeat)squidAudioUnlock();if(e.code==='Escape'){e.preventDefault();if(!e.repeat){if(pauseMenuOpen)closePause();else openPause()}return}if(pauseMenuOpen||modal.classList.contains('show'))return;if(!paused&&!dead&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){document.querySelector('#tip').textContent='WASD / стрелки — движение · Esc — пауза';}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!e.repeat&&!paused&&!dead&&level===8&&(e.code==='Space'||e.code==='ArrowUp'))dashJumpQueued=true;
 if(!e.repeat&&!paused&&!dead&&level===10&&e.code==='Space'){if(runnerMode==='aim')runnerFireLaunch();else if(runnerMode==='run')runnerJumpQueued=true}
 
 if(!e.repeat&&!paused&&!dead&&level===14&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){const d={KeyW:[0,1],ArrowUp:[0,1],KeyS:[0,-1],ArrowDown:[0,-1],KeyA:[-1,0],ArrowLeft:[-1,0],KeyD:[1,0],ArrowRight:[1,0]}[e.code];acMove(...d)}
@@ -3313,7 +3350,7 @@ function drawBonus(){
 
 function hasSight(a,b){const d=dist(a,b),steps=Math.max(1,Math.ceil(d/12));for(let i=1;i<steps;i++){let t=i/steps;if(solid(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,3))return false}return true}
 function hurtPlayer(amount){
-  if(dead||paused||player.inv>0)return;
+  if(dead||paused||pauseMenuOpen||modal.classList.contains('show')||player.inv>0)return;
   player.hp=Math.max(0,player.hp-amount);player.inv=.95;damageFlash=.34;
   particles.push({x:player.x,y:player.y-26,vx:0,vy:-65,life:.85,color:'#ff697e',label:'−'+amount});
   for(let i=0;i<12;i++)particles.push({x:player.x,y:player.y,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,life:.4,color:'#ff7183'});
@@ -3322,7 +3359,7 @@ function hurtPlayer(amount){
 }
 function respawn(){
   let cp=checkpoints[progress.checkpoint];player.x=cp.x;player.y=cp.y;player.hp=100;player.inv=2.3;
-  if(level===3){skyMode='flight';skyNextStation=0;skyDistance=skyCheckpoints[progress.checkpoint];skyY=H/2;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[]}
+  if(level===3){skyMode='flight';skyNextStation=0;skyDistance=skyCheckpoints[progress.checkpoint];skyY=H/2;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[];skyPortalVisibleFor=0;skyPortalArmed=false;skyRoomFrozen=false}
   if(level===4){carSpeed=0;carAngle=0}
   if(level===6){serpentStart(progress.chests.length)}else if(level===7){bonusMode='play';squidStopSound();squidAudioCycle=-1;bonusSignal=0;bonusSignalTime=5.2;bonusDistance=progress.checkpoint?SQUID_STOPS[progress.checkpoint-1]+35:0;bonusY=H*.5;bonusX=0;bonusSpeed=0;bonusShots=[];bonusBots.forEach(b=>{b.alive=true;b.x=bonusDistance})}
   if(level===8){dashMode='run';dashX=dashSpawn(progress.checkpoint||0);dashY=H*.79-20;dashVY=0;dashGrounded=true;dashJumpQueued=false;dashPortalReset();}
@@ -3580,6 +3617,25 @@ function tankBuildArena(){
 function tankHitWall(x,y,r=0){return tankArenaWalls.find(w=>w.hp>0&&x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)}
 function tankMoveObject(obj,dx,dy,r=19){if(!tankHitWall(obj.x+dx,obj.y,r))obj.x+=dx;if(!tankHitWall(obj.x,obj.y+dy,r))obj.y+=dy}
 function tankLineClear(a,b){let d=Math.hypot(a.x-b.x,a.y-b.y);for(let s=16;s<d;s+=13){let t=s/d;if(tankHitWall(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,3))return false}return true}
+// v9.0: grid navigation avoids enemies getting trapped against their own cover.
+const TANK_NAV=TILE*.5, TANK_NW=48, TANK_NH=32;
+function tankNavFree(i,j){return i>=1&&j>=1&&i<TANK_NW-1&&j<TANK_NH-1&&!tankHitWall((i+.5)*TANK_NAV,(j+.5)*TANK_NAV,23)}
+function tankNavCell(x,y){return [Math.max(1,Math.min(TANK_NW-2,Math.floor(x/TANK_NAV))),Math.max(1,Math.min(TANK_NH-2,Math.floor(y/TANK_NAV)))]}
+function tankNavNearest(i,j){if(tankNavFree(i,j))return [i,j];for(let r=1;r<9;r++){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))===r&&tankNavFree(i+dx,j+dy))return [i+dx,j+dy]}}return [i,j]}
+function tankNavPath(enemy,tx,ty){
+ const [si,sj]=tankNavNearest(...tankNavCell(enemy.x,enemy.y)),[gi,gj]=tankNavNearest(...tankNavCell(tx,ty));
+ const start=sj*TANK_NW+si,goal=gj*TANK_NW+gi;
+ if(start===goal)return [{x:tx,y:ty}];
+ const queue=[start],visited=new Int32Array(TANK_NW*TANK_NH).fill(-1);visited[start]=start;
+ const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+ for(let head=0;head<queue.length&&visited[goal]===-1;head++){
+  const n=queue[head],i=n%TANK_NW,j=Math.floor(n/TANK_NW);
+  for(const [dx,dy] of dirs){const ni=i+dx,nj=j+dy,k=nj*TANK_NW+ni;if(tankNavFree(ni,nj)&&visited[k]===-1){visited[k]=n;queue.push(k)}}
+ }
+ if(visited[goal]===-1)return [];
+ const path=[];let at=goal;while(at!==start&&path.length<150){const i=at%TANK_NW,j=Math.floor(at/TANK_NW);path.push({x:(i+.5)*TANK_NAV,y:(j+.5)*TANK_NAV});at=visited[at]}
+ path.reverse();return path;
+}
 function tankPopup(s){tankMessage=s;tankMessageClock=3;toast(s)}
 function tankStickReset(){tankJoy={x:0,y:0};tankKnob.style.transform='translate(-50%,-50%)';tankJoyPointer=null}
 function tankStickRead(e){let b=tankStick.getBoundingClientRect(),x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2),max=b.width*.31,m=Math.hypot(x,y),scale=m>max?max/m:1;tankJoy.x=x*scale/max;tankJoy.y=y*scale/max;tankKnob.style.transform=`translate(calc(-50% + ${tankJoy.x*max}px),calc(-50% + ${tankJoy.y*max}px))`}
@@ -3597,10 +3653,10 @@ function resetTankTouches(){tankStickReset();tankTurretPointer=null;tankFirePoin
 addEventListener('blur',resetTankTouches);
 addEventListener('orientationchange',()=>{resetTankTouches();requestAnimationFrame(()=>{resize();resetTankTouches()});setTimeout(()=>{resize();resetTankTouches()},300)});
 window.visualViewport?.addEventListener('resize',()=>{if(level===4)resetTankTouches()});
-addEventListener('pageshow',()=>{resetAllGameTouches();if(document.visibilityState==='visible'&&typeof intro==='function'&&!modal.classList.contains('show')&&!pauseModal.classList.contains('show'))intro()});
+addEventListener('pageshow',()=>{resetAllGameTouches();if(document.visibilityState==='visible'&&typeof intro==='function'&&!modal.classList.contains('show')&&!pauseModal.classList.contains('show')){showAppLoader('Возвращаемся в МатИгры…');intro();requestAnimationFrame(()=>requestAnimationFrame(hideAppLoader))}});
 let orientationSignature=innerWidth>innerHeight?'landscape':'portrait';
 function resetAllGameTouches(){resetTankTouches();mcRelease();keys={};mouse.down=false;swipeStart=null;runnerSwipeTimer=0;runnerSwipeDirection=0;skyFlapQueued=false;dashJumpQueued=false;bounceJumpQueued=false;spaceShotQueued=false;}
-addEventListener('pagehide',resetAllGameTouches);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetAllGameTouches();else if(!modal.classList.contains('show')&&!pauseModal.classList.contains('show')){resetAllGameTouches();intro()}});
+addEventListener('pagehide',resetAllGameTouches);document.addEventListener('visibilitychange',()=>{if(document.hidden)resetAllGameTouches();else if(!modal.classList.contains('show')&&!pauseModal.classList.contains('show')){resetAllGameTouches();showAppLoader('Возвращаемся в МатИгры…');intro();requestAnimationFrame(()=>requestAnimationFrame(hideAppLoader))}});
 addEventListener('resize',()=>{const next=innerWidth>innerHeight?'landscape':'portrait';if(next!==orientationSignature){orientationSignature=next;resetAllGameTouches();requestAnimationFrame(resize)}});
 
 
@@ -3616,7 +3672,8 @@ function tankUpdate(dt){
  if(!isTouchDevice){const mouseA=Math.atan2(mouse.y+camera.y-player.y,mouse.x+camera.x-player.x);if(mouse.down&&Math.abs(mouseA)<100)tankAim=mouseA}
  // During training, no enemy is allowed to attack or enter the friendly camp.
  tankIntroClock+=dt;
- if(!tankBattleStarted&&(tankTargetHits>=2||tankIntroClock>27)){
+ const tankIntruderClose=tankEnemyList.some(e=>e.hp>0&&Math.hypot(player.x-e.x,player.y-e.y)<760);
+ if(!tankBattleStarted&&(tankTargetHits>=2||tankIntroClock>12||player.x>5.8*TILE||tankIntruderClose)){
    tankBattleStarted=true;tankPopup('🚨 Вражеский лагерь начал атаку! Прячься за стенами.');
  }
  tankShotCooldown-=dt;
@@ -3638,36 +3695,54 @@ function tankUpdate(dt){
  // Training targets persist across frames using a stable hit counter.
  tankHeroShells=tankHeroShells.filter(b=>b.life>0);
  if(tankBattleStarted){
-  for(const e of tankEnemyList){if(e.hp<=0)continue;e.phase+=dt;e.cooldown-=dt;
-   let d=Math.hypot(player.x-e.x,player.y-e.y),seen=d<510&&tankLineClear(e,player);
-   let tx=e.x,ty=e.y;
+  for(const e of tankEnemyList){if(e.hp<=0)continue;
+   e.phase+=dt;e.cooldown-=dt;e.navClock=(e.navClock||0)-dt;
+   const d=Math.hypot(player.x-e.x,player.y-e.y),seen=d<690&&tankLineClear(e,player);
+   const underFire=(e.lastHp!==undefined&&e.hp<e.lastHp);e.lastHp=e.hp;
+   if(underFire)e.alertTime=5;
+   e.alertTime=Math.max(0,(e.alertTime||0)-dt);
+   let tx=player.x,ty=player.y;
    if(e.role==='defender'){
-    // Defenders peek from their own fortifications and retreat when approached.
-    const peek=(Math.sin(e.phase*.75)>-.3);tx=peek?e.coverX:e.coverX+TILE*.75;ty=e.coverY;
+    // Guard the camp, but actively intercept intruders and peek from cover.
+    if(d>370&&e.alertTime<=0){tx=e.coverX+(Math.sin(e.phase*.7)>0?TILE*.45:0);ty=e.coverY+Math.sin(e.phase*.9)*TILE*.55}
+    else if(d<125){tx=e.x+(e.x-player.x)*.75;ty=e.y+(e.y-player.y)*.75}
+    else {tx=player.x;ty=player.y}
    }else if(e.role==='scout'){
-    tx=player.x+Math.cos(e.phase*.42)*125;ty=player.y-125;
+    // Scout flanks the player rather than waiting for a direct line of sight.
+    const side=Math.sin(e.phase*.38)>0?1:-1;
+    tx=player.x+Math.cos(e.phase*.42)*85;ty=player.y+side*115;
    }else{
-    if(d>215){tx=player.x;ty=player.y}else if(seen&&d<155){tx=e.x+(e.x-player.x)*.6;ty=e.y+(e.y-player.y)*.6}
-    else{tx=e.x;ty=e.y}
+    // Assault tanks close distance and strafe when in firing range.
+    if(d<125){tx=e.x+(e.x-player.x)*.65;ty=e.y+(e.y-player.y)*.65}
+    else if(seen&&d<315){tx=player.x+Math.cos(e.phase*.65+e.x*.001)*175;ty=player.y+Math.sin(e.phase*.65+e.y*.001)*175}
    }
-   if(e.role!=='defender'&&tx<7*TILE)tx=7*TILE;
-   const ang=Math.atan2(ty-e.y,tx-e.x);e.angle+=tankClamp(tankAngleDiff(e.angle,ang),-dt*3.5,dt*3.5);
-   const step=(e.role==='scout'?110:e.role==='assault'?83:62)*dt;
-   if(Math.hypot(tx-e.x,ty-e.y)>17){
-    let dx=Math.cos(e.angle)*step,dy=Math.sin(e.angle)*step;
-    // Simple local detours: try turning around cover rather than driving through it.
-    if(tankHitWall(e.x+dx,e.y+dy,21)){
-      let left=e.angle+Math.PI/2,right=e.angle-Math.PI/2;
-      const vl=!tankHitWall(e.x+Math.cos(left)*step*3,e.y+Math.sin(left)*step*3,21);
-      const vr=!tankHitWall(e.x+Math.cos(right)*step*3,e.y+Math.sin(right)*step*3,21);
-      e.angle+=vl?dt*3.8:vr?-dt*3.8:dt*2;
-    }else tankMoveObject(e,dx,dy,21);
+   tx=tankClamp(tx,6.4*TILE,22.6*TILE);ty=tankClamp(ty,1.1*TILE,14.9*TILE);
+   const destMoved=Math.hypot(tx-(e.navTX||0),ty-(e.navTY||0))>TILE*1.2;
+   if(e.navClock<=0||!e.navPath||destMoved){
+    e.navPath=tankNavPath(e,tx,ty);e.navClock=.48+Math.random()*.35;e.navTX=tx;e.navTY=ty;
    }
-   const targetAim=Math.atan2(player.y-e.y,player.x-e.x);e.aim+=tankClamp(tankAngleDiff(e.aim,targetAim),-dt*2.8,dt*2.8);
-   // A shot is only fired if the line of sight is genuinely unobstructed.
-   if(seen&&d>80&&e.cooldown<=0&&Math.abs(tankAngleDiff(e.aim,targetAim))<.15){
-    tankFoeShells.push({x:e.x+Math.cos(e.aim)*30,y:e.y+Math.sin(e.aim)*30,vx:Math.cos(e.aim)*275,vy:Math.sin(e.aim)*275,life:2.6,damage:e.role==='scout'?8:12});
-    e.cooldown=e.role==='defender'?2.9:2.35;
+   // Skip waypoints already reached; recompute after collisions or getting stuck.
+   while(e.navPath&&e.navPath.length&&Math.hypot(e.navPath[0].x-e.x,e.navPath[0].y-e.y)<TANK_NAV*.65)e.navPath.shift();
+   let waypoint=e.navPath&&e.navPath[0];
+   if(!waypoint&&tankLineClear(e,{x:tx,y:ty}))waypoint={x:tx,y:ty};
+   if(waypoint){
+    const ang=Math.atan2(waypoint.y-e.y,waypoint.x-e.x);
+    e.angle+=tankClamp(tankAngleDiff(e.angle,ang),-dt*6.8,dt*6.8);
+    const dist=Math.hypot(waypoint.x-e.x,waypoint.y-e.y);
+    const speed=e.role==='scout'?132:e.role==='assault'?109:89;
+    const step=Math.min(dist,speed*dt),dx=Math.cos(ang)*step,dy=Math.sin(ang)*step;
+    const oldX=e.x,oldY=e.y;
+    tankMoveObject(e,dx,dy,20);
+    if(Math.hypot(e.x-oldX,e.y-oldY)<step*.22){e.navClock=0;e.stuck=(e.stuck||0)+dt}
+    else e.stuck=0;
+    if(e.stuck>.65){e.navPath=[];e.navClock=0;e.stuck=0}
+   }
+   const aim=Math.atan2(player.y-e.y,player.x-e.x);
+   e.aim+=tankClamp(tankAngleDiff(e.aim,aim),-dt*4.3,dt*4.3);
+   const canSee=Math.hypot(player.x-e.x,player.y-e.y)<650&&tankLineClear(e,player);
+   if(canSee&&d>65&&e.cooldown<=0&&Math.abs(tankAngleDiff(e.aim,aim))<.22){
+    tankFoeShells.push({x:e.x+Math.cos(e.aim)*30,y:e.y+Math.sin(e.aim)*30,vx:Math.cos(e.aim)*315,vy:Math.sin(e.aim)*315,life:2.6,damage:e.role==='scout'?7:10});
+    e.cooldown=e.role==='defender'?1.95:e.role==='scout'?1.65:1.8;
    }
   }
  }
@@ -3761,22 +3836,22 @@ let swipeStart=null;
 canvas.addEventListener('pointerdown',e=>{if(level===10&&!paused&&runnerMode==='run'&&e.pointerType==='touch'){swipeStart={x:e.clientX,y:e.clientY,id:e.pointerId};e.preventDefault()}else if(level===3&&!paused&&skyMode==='flight'&&e.pointerType==='touch'){skyFlapQueued=true;e.preventDefault()}},{passive:false});
 canvas.addEventListener('pointerup',e=>{if(!swipeStart||e.pointerId!==swipeStart.id)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>25&&Math.abs(dx)>Math.abs(dy)*.8){runnerSwipeDirection=dx>0?1:-1;runnerSwipeTimer=.38}else if(dy< -25||Math.abs(dx)<25&&Math.abs(dy)<25){runnerJumpQueued=true}else if(dy>35){runnerDuckTimer=.7}},{passive:false});
 
-window.__gameDebug=()=>({academyStage:level>=13?acStageIndex():null,academyTask:level>=13?acTaskIndex():null,academyWork:level>=13?{...acWork()}:null,academyTasks:level>=13?academyStages.map(x=>x.length):null,coordStage:level===12?coordViewStage:null,coordPlaced:level===12?[...progress.placed]:null,coordCelebrating:level===12?coordCelebrating:null,coordBlueprints:level===12?coordBlueprints.map(x=>x.points):null,runnerX:level===10?runnerX:null,runnerMode:level===10?runnerMode:null,runnerSide:level===10?runnerSide:null,runnerJumpHeight:level===10?runnerJumpHeight:null,runnerSpeed:level===10?runnerSpeedAt(runnerX):null,runnerNextHazards:level===10?runnerEvents.filter(e=>e.x>=runnerX&&e.x<runnerX+600).slice(0,8).map(e=>({x:e.x,lane:e.lane,kind:e.kind})):null,runnerPoints:level===10?progress.points:null,holeMass:level===11?holeMass:null,holePos:level===11?{x:holeX,y:holeY}:null,holeMode:level===11?holeMode:null,holeEaten:level===11?progress.eaten.length:null,dashForm:level===8?dashForm:null,dashPortalIndex:level===8?dashPortalIndex:null,bounceY:level===9?bounceY:null,bounceClimbing:level===9?bounceClimbing:null,squidMode:level===7?bonusMode:null,squidDistance:level===7?bonusDistance:null,squidSignal:level===7?bonusSignal:null,squidQuizSteps:level===7?{...progress.quizSteps}:null,serpentMode:level===6?bonusMode:null,serpentHP:level===6?serpentHP():null,serpentSegments:level===6&&serpent?serpent.segments.length:0,serpentHead:level===6&&serpent?{x:serpent.x,y:serpent.y}:null,serpentHero:level===6?serpentHero():null,serpentPortal:level===6?serpentPortal:null,serpentShots:level===6?serpentShots.length:0,serpentVenom:level===6?serpentVenom.length:0,spaceSpeed:SPACE_SPEED,spaceNextStation:state.space.chests.length<4?spaceStations[state.space.chests.length]:spaceFinish,spaceQuizSteps:{...state.space.quizSteps},dashMode:level===8?dashMode:null,dashX:level===8?dashX:null,bounceMode:level===9?bounceMode:null,bounceX:level===9?bounceX:null,arcadeQuizSteps:level>=8?{...progress.quizSteps}:null,roadEnemyPositions:level===4?enemies.map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,elite:e.elite,shot:e.shot})):[],roadWaveTimer,spaceMode,spaceDistance,spaceLane,spaceStage,spaceObstacles:spaceObstacles.filter(o=>!o.dead).length,spaceChests:[...state.space.chests],skyMode,skyDistance,skyY,carSpeed,carAngle,skyCleared:[...state.sky.cleared],roadChests:[...state.road.chests],x:player.x,y:player.y,hp:player.hp,dead,deathTimer,checkpoint:progress.checkpoint,level,slowTimer,door:progress.door,chests:[...progress.chests],paused,keys:{...keys},camera:{...camera},enemyCount:enemies.length,eliteCount:enemies.filter(e=>e.elite).length,enemyBullets:enemyBullets.length,kills:progress.kills});let lastFrameError='', frameErrorCount=0;
+window.__gameDebug=()=>({academyStage:level>=13?acStageIndex():null,academyTask:level>=13?acTaskIndex():null,academyWork:level>=13?{...acWork()}:null,academyTasks:level>=13?academyStages.map(x=>x.length):null,coordStage:level===12?coordViewStage:null,coordPlaced:level===12?[...progress.placed]:null,coordCelebrating:level===12?coordCelebrating:null,coordBlueprints:level===12?coordBlueprints.map(x=>x.points):null,runnerX:level===10?runnerX:null,runnerMode:level===10?runnerMode:null,runnerSide:level===10?runnerSide:null,runnerJumpHeight:level===10?runnerJumpHeight:null,runnerSpeed:level===10?runnerSpeedAt(runnerX):null,runnerNextHazards:level===10?runnerEvents.filter(e=>e.x>=runnerX&&e.x<runnerX+600).slice(0,8).map(e=>({x:e.x,lane:e.lane,kind:e.kind})):null,runnerPoints:level===10?progress.points:null,holeMass:level===11?holeMass:null,holePos:level===11?{x:holeX,y:holeY}:null,holeMode:level===11?holeMode:null,holeEaten:level===11?progress.eaten.length:null,dashForm:level===8?dashForm:null,dashPortalIndex:level===8?dashPortalIndex:null,bounceY:level===9?bounceY:null,bounceClimbing:level===9?bounceClimbing:null,squidMode:level===7?bonusMode:null,squidDistance:level===7?bonusDistance:null,squidSignal:level===7?bonusSignal:null,squidQuizSteps:level===7?{...progress.quizSteps}:null,serpentMode:level===6?bonusMode:null,serpentHP:level===6?serpentHP():null,serpentSegments:level===6&&serpent?serpent.segments.length:0,serpentHead:level===6&&serpent?{x:serpent.x,y:serpent.y}:null,serpentHero:level===6?serpentHero():null,serpentPortal:level===6?serpentPortal:null,serpentShots:level===6?serpentShots.length:0,serpentVenom:level===6?serpentVenom.length:0,spaceSpeed:SPACE_SPEED,spaceNextStation:state.space.chests.length<4?spaceStations[state.space.chests.length]:spaceFinish,spaceQuizSteps:{...state.space.quizSteps},dashMode:level===8?dashMode:null,dashX:level===8?dashX:null,bounceMode:level===9?bounceMode:null,bounceX:level===9?bounceX:null,arcadeQuizSteps:level>=8?{...progress.quizSteps}:null,roadEnemyPositions:level===4?enemies.map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,elite:e.elite,shot:e.shot})):[],tankBattleStarted:level===4?tankBattleStarted:null,tankEnemies:level===4?tankEnemyList.map(e=>({role:e.role,x:e.x,y:e.y,hp:e.hp,aim:e.aim,angle:e.angle})):[],roadWaveTimer,spaceMode,spaceDistance,spaceLane,spaceStage,spaceObstacles:spaceObstacles.filter(o=>!o.dead).length,spaceChests:[...state.space.chests],skyMode,skyDistance,skyY,skyPortalArmed,skyNextStation,skyRoomFrozen,carSpeed,carAngle,skyCleared:[...state.sky.cleared],roadChests:[...state.road.chests],x:player.x,y:player.y,hp:player.hp,dead,deathTimer,checkpoint:progress.checkpoint,level,slowTimer,door:progress.door,chests:[...progress.chests],paused,keys:{...keys},camera:{...camera},enemyCount:enemies.length,eliteCount:enemies.filter(e=>e.elite).length,enemyBullets:enemyBullets.length,kills:progress.kills});let lastFrameError='', frameErrorCount=0;
 function loop(now){
  try{
   const dt=Math.max(0,Math.min((now-last)/1000,.035));last=now;
-  if(!paused)update(dt);
+  if(!paused && !modal.classList.contains('show') && !pauseModal.classList.contains('show') && !pauseMenuOpen && document.visibilityState!=='hidden')update(dt);
   draw();frameErrorCount=0;
  }catch(error){
   frameErrorCount++;
   const msg=String(error&&error.stack||error);
-  if(msg!==lastFrameError){lastFrameError=msg;console.error('[МатИгры 8.8] Сбой игрового кадра',error)}
+  if(msg!==lastFrameError){lastFrameError=msg;console.error('[МатИгры 9.1] Сбой игрового кадра',error)}
   if(frameErrorCount===1){
    try{resetAllGameTouches();intro();const note=document.createElement('p');note.style.color='#ffe89c';note.textContent='Игра столкнулась с ошибкой. Вы вернулись в меню, прогресс сохранён.';panel.prepend(note)}catch(recoveryError){console.error('[МатИгры] Ошибка восстановления меню',recoveryError)}
   }
  }
  requestAnimationFrame(loop);
-}requestAnimationFrame(loop);if(level===12){document.body.classList.add('coord-mode');coordWorld.style.display='flex';coordRender()}if(level>=13){document.body.classList.add('academy-mode');academyWorld.style.display='block';academyRender()}if(level===4)tankBuildArena();intro(); // v8.6: always start at the main game selection menu
+}requestAnimationFrame(loop);if(level===12){document.body.classList.add('coord-mode');coordWorld.style.display='flex';coordRender()}if(level>=13){document.body.classList.add('academy-mode');academyWorld.style.display='block';academyRender()}if(level===4)tankBuildArena();intro();requestAnimationFrame(()=>requestAnimationFrame(hideAppLoader)); // v9.1: menu-first, loader-masked transitions, hardened flight portals
 })();
 </script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.getRegistrations().then(regs=>Promise.all(regs.filter(r=>r.scope.includes('/Math/')).map(r=>r.unregister()))).catch(()=>{});</script><script>
 // v8.6: Recover from an obsolete PWA service worker without erasing game progress.
