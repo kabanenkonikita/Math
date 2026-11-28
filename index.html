@@ -223,7 +223,21 @@ body.tank-touch #mcAim{display:block}
 body.tank-touch #mcActions{bottom:calc(30px + env(safe-area-inset-bottom))}
 body.tank-touch #mcHint{display:none}
 @media (pointer:coarse){#globalGameMenu{height:52px;min-width:75px}body.tank-touch #mcPad{bottom:calc(120px + env(safe-area-inset-bottom))}}
-</style></head><body><canvas id="game" tabindex="0"></canvas><div id="hud"><div class="pill level-pill" id="levelName">⛏️ Глава 1</div><div class="pill health-pill">❤️ <span id="hp">100</span>/100<div class="hp-meter"><div id="hpfill"></div></div></div><div class="pill">🪙 <span id="gold">0</span></div><div class="pill">📦 <span id="chests">0</span>/<span id="chestTotal">3</span></div><div class="pill">🚪 <span id="door">Закрыта</span></div><div class="pill"><span id="killLabel">🎯</span> <span id="kills">0</span><span id="killSeparator">/</span><span id="enemyTotal">7</span></div><div class="pill" id="tankStatus" style="display:none">🚨 Танков на карте: <span id="tankCount">0</span></div><div class="pill cp-pill">🔮 <span id="checkpoint">Вход</span></div></div><div id="toast"></div><div id="spaceAction"><p id="spaceActionText"></p><button class="btn" id="spaceActionButton">🚀 Продолжить</button></div><div id="squidAction"><p id="squidActionText">🚩 Математическая станция</p><button class="btn" id="squidActionButton">🧪 Войти в мастерскую (E)</button></div><div id="tip">WASD — движение · Мышь + ЛКМ — стрелять · E — взаимодействовать</div><main id="coordWorld" aria-label="Глава 12 — интерактивные координаты"></main><main id="academyWorld" aria-label="Интерактивные математические главы 13–17"></main><button id="globalGameMenu" type="button" aria-label="Открыть меню игры">☰ Меню</button><div id="mobileControls" aria-label="Сенсорное управление">
+
+/* 7.4: one-screen factorial workshop, mobile-first */
+.perm-workshop{display:grid;gap:10px}.perm-topline{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(15px,3.7vw,20px);font-weight:900}.perm-topline strong{white-space:nowrap;color:#ffe084}.perm-progress{height:9px;border-radius:99px;background:#355272;overflow:hidden}.perm-progress>div{height:100%;background:linear-gradient(90deg,#48d8ad,#f9d46e);transition:width .25s}.perm-instruction{border:1px solid #6ba8d4;background:#173b57;border-radius:12px;padding:10px 12px;font-size:clamp(14px,3.6vw,18px);font-weight:750}.perm-seats{display:flex;justify-content:center;gap:8px}.perm-seat{flex:1;min-width:0;max-width:150px;min-height:78px;border:2px dashed #7fa7d3;border-radius:15px;background:#112741;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.perm-seat small{font-size:clamp(11px,2.8vw,14px);color:#c9e0fa}.perm-seat span{font-size:clamp(28px,8vw,44px);line-height:1.1}.perm-seat.target{border:3px solid #ffdf77;background:#39402d;box-shadow:0 0 0 3px #f8c95c25}.perm-seat.occupied{border-style:solid;border-color:#6de3b6;background:#195044}.perm-people{background:#0d243c;border-radius:15px;padding:10px}.perm-label{text-align:center;color:#cce5ff;font-weight:800;font-size:14px;margin-bottom:6px}.perm-person-row{display:flex;justify-content:center;gap:10px}.perm-person{width:clamp(62px,18vw,88px);height:clamp(62px,18vw,82px);border:2px solid #88c9f6;border-radius:14px;background:#285277;color:#fff;font-size:clamp(30px,8vw,43px);touch-action:manipulation}.perm-person:disabled{opacity:.25;filter:grayscale(.6)}.perm-person:not(:disabled):active{transform:scale(.94);background:#3d7ba2}.perm-reset{justify-self:center;padding:7px 13px;background:#263f5b;border:1px solid #7297c2;border-radius:10px;color:#e2f1ff;font-size:13px}.perm-reset:disabled{opacity:.45}.perm-collection{border:1px solid #477b9d;background:#0c243a;border-radius:15px;padding:10px}.perm-collection-title{display:flex;justify-content:space-between;gap:6px;font-weight:900;font-size:clamp(14px,3.7vw,18px);margin-bottom:8px}.perm-collection-title span{color:#8fe9bb}.perm-found-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.perm-found{display:flex;align-items:center;justify-content:center;gap:5px;background:#23445d;border:1px solid #67afaa;border-radius:10px;padding:8px 3px;min-width:0;font-size:clamp(17px,5vw,26px);white-space:nowrap}.perm-found small{font-size:11px;color:#bed7e9}.perm-found b{font-size:13px;color:#8ff7b3}.perm-found.latest{border:2px solid #ffda6a;background:#36503d}.perm-empty{grid-column:1/-1;text-align:center;color:#b7d4ef;padding:12px}.perm-congrats{background:#194b42;border:2px solid #72dcb2;padding:11px;border-radius:12px;font-weight:900;text-align:center}
+@media(max-width:520px){body.ac-perm-mode #academyWorld{padding-top:112px}body.ac-perm-mode .ac-header h1{font-size:21px}body.ac-perm-mode .ac-header p{display:none}body.ac-perm-mode .ac-header{margin:0 0 5px}body.ac-perm-mode .ac-progress{margin:7px 0}body.ac-perm-mode .ac-panel{padding:11px}body.ac-perm-mode .ac-title{font-size:19px;margin-bottom:2px}body.ac-perm-mode .ac-panel>.ac-sub{display:none}body.ac-perm-mode .ac-feedback{padding:7px 10px;min-height:0;font-size:13px}body.ac-perm-mode .ac-main{gap:10px}}
+
+.ac-mod-map{border:2px solid #5689b9;border-radius:22px;padding:12px 5px 16px;background:linear-gradient(135deg,#0c2038,#16395a);margin:14px 0}.ac-mod-prompt{font-size:clamp(19px,4vw,27px);font-weight:800;line-height:1.4}.ac-mod-choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.ac-mod-choices .btn{min-width:62px;min-height:62px;font-size:clamp(23px,5vw,32px);padding:10px 18px}.ac-mod-choices .ac-mod-selected{background:#f6c451;color:#172339}.ac-mod-actions{display:flex;justify-content:center;margin:16px 0}.ac-mod-actions .btn{white-space:normal;min-height:60px}@media(max-width:600px){.ac-mod-map{margin:9px 0;padding:7px 3px}.ac-mod-choices .btn{min-width:54px;min-height:56px;padding:7px 14px}}
+
+#tankControls{display:none;position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none;font-family:system-ui,sans-serif}body.tank-game #tankControls{display:block}body.tank-game #mobileControls{display:none!important}body.tank-game #tip{display:none!important}body.tank-game #tankStatus{display:none!important}
+.tank-stick{position:absolute;left:clamp(15px,6vw,75px);bottom:calc(24px + env(safe-area-inset-bottom));width:clamp(118px,32vw,176px);aspect-ratio:1;border-radius:50%;background:#102b43bb;border:3px solid #7ab8d6bb;box-shadow:0 0 0 10px #091a2b55,inset 0 0 35px #66cfff22;pointer-events:auto;touch-action:none;user-select:none}
+.tank-stick-ring{position:absolute;inset:18%;border:2px dashed #8fdcff88;border-radius:50%}.tank-stick-knob{position:absolute;left:50%;top:50%;width:41%;height:41%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#8de8ff,#32779f 70%);border:3px solid #d1f7ff;box-shadow:0 5px 16px #001a2b99;pointer-events:none}.tank-stick span{position:absolute;top:-24px;left:0;width:100%;text-align:center;font-size:11px;font-weight:900;color:#d1f4ff;text-shadow:0 2px 5px #000}
+.tank-right{position:absolute;right:clamp(15px,6vw,70px);bottom:calc(34px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:13px;align-items:center;pointer-events:auto}.tank-right button{touch-action:none;border:3px solid #ffdc9d;border-radius:50%;width:clamp(94px,24vw,132px);height:clamp(94px,24vw,132px);background:radial-gradient(circle at 35% 25%,#e8a85d,#8d3533);font-size:38px;color:#fff;box-shadow:0 8px 0 #431d28,0 0 25px #ff934344;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900}.tank-right button small{font-size:12px;letter-spacing:1px}.tank-right button.pressed{transform:translateY(4px);box-shadow:0 3px 0 #431d28}.tank-right #tankAction{height:auto;width:auto;min-height:45px;padding:8px 13px;border-radius:16px;background:#15618b;border-color:#7ce0ff;font-size:14px;box-shadow:0 4px 0 #08384d}.tank-right button[hidden]{display:none!important}
+#tankTutorial{display:none}body.tank-game #hud{padding-right:100px;z-index:3}body.tank-game #globalGameMenu{z-index:7}
+@media (max-width:480px){body.tank-game #hud{gap:4px;padding-right:76px}body.tank-game #hud .pill{padding:5px 7px;font-size:11px}body.tank-game #hud .pill:nth-child(n+4){display:none!important}.tank-stick{bottom:calc(30px + env(safe-area-inset-bottom))}.tank-right{bottom:calc(42px + env(safe-area-inset-bottom))}}
+
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head><body><canvas id="game" tabindex="0"></canvas><div id="hud"><div class="pill level-pill" id="levelName">⛏️ Глава 1</div><div class="pill health-pill">❤️ <span id="hp">100</span>/100<div class="hp-meter"><div id="hpfill"></div></div></div><div class="pill">🪙 <span id="gold">0</span></div><div class="pill">📦 <span id="chests">0</span>/<span id="chestTotal">3</span></div><div class="pill">🚪 <span id="door">Закрыта</span></div><div class="pill"><span id="killLabel">🎯</span> <span id="kills">0</span><span id="killSeparator">/</span><span id="enemyTotal">7</span></div><div class="pill" id="tankStatus" style="display:none">🚨 Танков на карте: <span id="tankCount">0</span></div><div class="pill cp-pill">🔮 <span id="checkpoint">Вход</span></div></div><div id="toast"></div><div id="spaceAction"><p id="spaceActionText"></p><button class="btn" id="spaceActionButton">🚀 Продолжить</button></div><div id="squidAction"><p id="squidActionText">🚩 Математическая станция</p><button class="btn" id="squidActionButton">🧪 Войти в мастерскую (E)</button></div><div id="tip">WASD — движение · Мышь + ЛКМ — стрелять · E — взаимодействовать</div><main id="coordWorld" aria-label="Глава 12 — интерактивные координаты"></main><main id="academyWorld" aria-label="Интерактивные математические главы 13–17"></main><button id="globalGameMenu" type="button" aria-label="Открыть меню игры">☰ Меню</button><div id="mobileControls" aria-label="Сенсорное управление">
 <button class="mc" id="mcPause" aria-label="Пауза">☰</button>
 <div id="mcPad"><button class="mc" id="mcUp" data-hold="ArrowUp" aria-label="Вверх">▲</button><button class="mc" id="mcLeft" data-hold="ArrowLeft" aria-label="Влево">◀</button><button class="mc" id="mcRight" data-hold="ArrowRight" aria-label="Вправо">▶</button><button class="mc" id="mcDown" data-hold="ArrowDown" aria-label="Вниз">▼</button></div>
 <div id="mcAim" aria-label="Прицел танка"><button class="mc" id="mcAimUp" data-aim="up" aria-label="Прицел вверх">▲</button><button class="mc" id="mcAimLeft" data-aim="left" aria-label="Прицел влево">◀</button><button class="mc" id="mcAimRight" data-aim="right" aria-label="Прицел вправо">▶</button><button class="mc" id="mcAimDown" data-aim="down" aria-label="Прицел вниз">▼</button></div><div id="mcActions"><button class="mc" id="mcInteract" aria-label="Взаимодействие">✦</button><button class="mc" id="mcJump" aria-label="Прыжок">⤒</button><button class="mc" id="mcFire" aria-label="Стрелять">🎯</button></div><span id="mcHint">Управляй двумя пальцами</span></div><div id="modal"><div class="card" id="panel"></div></div><div id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle"><div class="card" id="pausePanel"></div></div><script>
@@ -256,7 +270,7 @@ if(!state.space.quizSteps||typeof state.space.quizSteps!=='object'||Array.isArra
 state.serpent={...bonusInitial(),...(state.serpent||{})};state.squid={...bonusInitial(),...(state.squid||{})};state.dash={...bonusInitial(),...(state.dash||{})};state.bounce={...bonusInitial(),...(state.bounce||{})};state.runner={...bonusInitial(),points:0,collected:[],...(state.runner||{})};state.blackhole={...bonusInitial(),mass:0,eaten:[],checkpointMass:0,checkpointEaten:[],...(state.blackhole||{})};
 state.coord={...bonusInitial(),placed:[],mistakes:0,tutorialDone:false,...(state.coord||{})};
 const academyInitial=()=>({...bonusInitial(),academyStep:0,academyWork:{},tutorialDone:false});
-for(const k of ['powers','elevator','factorial','fibonacci','signs']){
+for(const k of ['powers','elevator','factorial','fibonacci','signs','modulus']){
  state[k]={...academyInitial(),...(state[k]||{})};
  if(!Array.isArray(state[k].chests))state[k].chests=[];
  state[k].chests=[...new Set(state[k].chests.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<5))].sort((a,b)=>a-b);
@@ -293,10 +307,10 @@ const recoveredRoadVictory=state.road.door===true&&[0,1,2].every(id=>state.road.
 if(recoveredRoadVictory)state.road.finished=true;
 for(const n of ['runner','blackhole']){if(!Array.isArray(state[n].eaten))state[n].eaten=[];if(!Array.isArray(state[n].collected))state[n].collected=[];}if(!Array.isArray(state.blackhole.checkpointEaten))state.blackhole.checkpointEaten=[];if(!Number.isFinite(state.blackhole.mass))state.blackhole.mass=0;if(!Number.isFinite(state.blackhole.checkpointMass))state.blackhole.checkpointMass=0;
 state.testMode=typeof state.testMode==='boolean'?state.testMode:false;
-const levelUnlocked=n=>state.testMode||n===1||(n===2&&state.finished===true)||(n===3&&state.ice.finished===true)||(n===4&&state.sky.finished===true)||(n===5&&state.road.finished===true)||(n===6&&state.space.finished===true)||(n===7&&state.serpent.finished===true)||(n===8&&state.squid.finished===true)||(n===9&&state.dash.finished===true)||(n===10&&state.bounce.finished===true)||(n===11&&state.runner.finished===true)||(n===12&&state.blackhole.finished===true)||(n===13&&state.coord.finished===true)||(n===14&&state.powers.finished===true)||(n===15&&state.elevator.finished===true)||(n===16&&state.factorial.finished===true)||(n===17&&state.fibonacci.finished===true);
+const levelUnlocked=n=>state.testMode||n===1||(n===2&&state.finished===true)||(n===3&&state.ice.finished===true)||(n===4&&state.sky.finished===true)||(n===5&&state.road.finished===true)||(n===6&&state.space.finished===true)||(n===7&&state.serpent.finished===true)||(n===8&&state.squid.finished===true)||(n===9&&state.dash.finished===true)||(n===10&&state.bounce.finished===true)||(n===11&&state.runner.finished===true)||(n===12&&state.blackhole.finished===true)||(n===13&&state.coord.finished===true)||(n===14&&state.powers.finished===true)||(n===15&&state.elevator.finished===true)||(n===16&&state.factorial.finished===true)||(n===17&&state.fibonacci.finished===true)||(n===18&&state.signs.finished===true);
 // Questions are stable within an attempt and change when the player starts a new run.
 state.runSeeds=state.runSeeds||{};
-for(let i=1;i<=17;i++)if(!Number.isInteger(state.runSeeds[i]))state.runSeeds[i]=Math.floor(Math.random()*0x7fffffff);
+for(let i=1;i<=18;i++)if(!Number.isInteger(state.runSeeds[i]))state.runSeeds[i]=Math.floor(Math.random()*0x7fffffff);
 try{localStorage.setItem('mathDungeonSave',JSON.stringify(state))}catch{}
 const hashStr=s=>{let h=2166136261;for(const c of s){h=Math.imul(h^c.charCodeAt(0),16777619)}return h>>>0};
 function rngFor(tag){let s=((state.runSeeds[level]||1234567)^hashStr(tag))>>>0;return ()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
@@ -304,8 +318,8 @@ const rint=(r,a,b)=>a+Math.floor(r()*(b-a+1));
 function shuffle(arr,r){for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
 function uniqOptions(answer,distractors,r){const a=String(answer),arr=[a];for(const d of distractors){const s=String(d);if(!arr.includes(s))arr.push(s);if(arr.length>=4)break}let n=1;while(arr.length<4){const v=String(Number(answer)+n*(n%2?1:-1));if(!arr.includes(v))arr.push(v);n++}return shuffle(arr,r)}
 const niceNum=v=>Number(v).toLocaleString('ru-RU').replace(/[\u00a0\u202f]/g,' ');
-if(![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(state.activeLevel)||!levelUnlocked(state.activeLevel))state.activeLevel=1;
-let level=state.activeLevel, progress=level===1?state:level===2?state.ice:level===3?state.sky:level===4?state.road:level===5?state.space:level===6?state.serpent:level===7?state.squid:level===8?state.dash:level===9?state.bounce:level===10?state.runner:level===11?state.blackhole:level===12?state.coord:level===13?state.powers:level===14?state.elevator:level===15?state.factorial:level===16?state.fibonacci:state.signs;
+if(![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(state.activeLevel)||!levelUnlocked(state.activeLevel))state.activeLevel=1;
+let level=state.activeLevel, progress=level===1?state:level===2?state.ice:level===3?state.sky:level===4?state.road:level===5?state.space:level===6?state.serpent:level===7?state.squid:level===8?state.dash:level===9?state.bounce:level===10?state.runner:level===11?state.blackhole:level===12?state.coord:level===13?state.powers:level===14?state.elevator:level===15?state.factorial:level===16?state.fibonacci:level===17?state.signs:state.modulus;
 
 let checkpoints=[],chests=[],gate={},portal={},enemySpawns=[],TOTAL_ENEMIES=0;
 function setupWorld(){
@@ -1370,7 +1384,7 @@ if(level===6)serpentStart(progress.chests.length);
 
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const hud=()=>{document.querySelector('#hp').textContent=Math.ceil(player.hp);const fill=document.querySelector('#hpfill');fill.style.width=player.hp+'%';fill.classList.toggle('low',player.hp<=30);document.querySelector('#gold').textContent=state.gold;document.querySelector('#chests').textContent=progress.chests.length;document.querySelector('#door').textContent=level===6?(bonusMode==='play'?'Битва':bonusMode==='station'?'Портал открыт':'Финал'):level===3?'Полёт':level===5?(spaceMode==='flight'?'Полёт':spaceMode==='dock'?'Стыковка':'Готов к полёту'):level===7?(bonusMode==='station'?'Войди в мастерскую':bonusMode==='end'?'Финал':'Беги к воротам'):level===8?(dashMode==='run'?'Прыжки':'Ворота'):level===9?(bounceMode==='run'?'Лабиринт':'Замок'):level===10?(runnerMode==='run'?'Гонка':runnerMode==='station'?'Пит-стоп':'Финиш'):level===11?'Поглощение':level===12?'Чертежи':level>=13?'Станции':level>=6?'Станции':(progress.door?'Открыта':'Закрыта');document.querySelector('#killLabel').textContent=level===6?'🐍 Волна:':level===4?'🛡️ Уничтожено:':level===10?'🏃':level===11?'🕳️':level===12?'📍':level>=13?'🧠':'🎯';document.querySelector('#killSeparator').textContent=level===4?'':'/';document.querySelector('#kills').textContent=level===6?Math.min(3,progress.chests.length+1):level===3?Math.round(skyDistance):level===8?Math.round(dashX):level===9?Math.round(bounceX):level===10?Math.round(runnerX):level===11?Math.floor(holeMass):level===12?(progress.placed||[]).length:level>=13?progress.chests.length:level>=6?Math.round(bonusDistance):level===5?Math.round(spaceDistance):progress.kills;document.querySelector('#enemyTotal').textContent=level===6?'3':level===4?'':level===3?'4890 м':level===7?SQUID_FINISH+' м':level===8?DASH_FINISH+' м':level===9?BOUNCE_FINISH+' м':level===10?RUNNER_FINISH+' м':level===11?HOLE_GOAL+' массы':level===12?'точки':level>=13?'5 станций':level>=6?'3550 м':level===5?'27090 м':TOTAL_ENEMIES;document.querySelector('#tankStatus').style.display=level===4?'block':'none';document.querySelector('#tankCount').textContent=level===4?enemies.length:0;document.querySelector('#levelName').textContent=['','⛏️ 1. Шахта','❄️ 2. Лёд','🛩️ 3. Небо','🛡️ 4. Танковый город','🚀 5. Космос','🐍 6. Змеиный босс','🚦 7. Красный свет','⚡ 8. Геометрический рывок','🟠 9. Bounce','🏃 10. Раннер','🕳️ 11. Чёрная дыра','📐 12. Координаты','⚡ 13. Степени','🛗 14. Лифт','🏭 15. Факториал','🌱 16. Фибоначчи','🪞 17. Знаки'][level];document.querySelector('#chestTotal').textContent=chests.length;document.querySelector('#checkpoint').textContent=checkpoints[progress.checkpoint].name};hud();
+const hud=()=>{document.querySelector('#hp').textContent=Math.ceil(player.hp);const fill=document.querySelector('#hpfill');fill.style.width=player.hp+'%';fill.classList.toggle('low',player.hp<=30);document.querySelector('#gold').textContent=state.gold;document.querySelector('#chests').textContent=progress.chests.length;document.querySelector('#door').textContent=level===6?(bonusMode==='play'?'Битва':bonusMode==='station'?'Портал открыт':'Финал'):level===3?'Полёт':level===5?(spaceMode==='flight'?'Полёт':spaceMode==='dock'?'Стыковка':'Готов к полёту'):level===7?(bonusMode==='station'?'Войди в мастерскую':bonusMode==='end'?'Финал':'Беги к воротам'):level===8?(dashMode==='run'?'Прыжки':'Ворота'):level===9?(bounceMode==='run'?'Лабиринт':'Замок'):level===10?(runnerMode==='run'?'Гонка':runnerMode==='station'?'Пит-стоп':'Финиш'):level===11?'Поглощение':level===12?'Чертежи':level>=13?'Станции':level>=6?'Станции':(progress.door?'Открыта':'Закрыта');document.querySelector('#killLabel').textContent=level===6?'🐍 Волна:':level===4?'🛡️ Уничтожено:':level===10?'🏃':level===11?'🕳️':level===12?'📍':level>=13?'🧠':'🎯';document.querySelector('#killSeparator').textContent=level===4?'':'/';document.querySelector('#kills').textContent=level===6?Math.min(3,progress.chests.length+1):level===3?Math.round(skyDistance):level===8?Math.round(dashX):level===9?Math.round(bounceX):level===10?Math.round(runnerX):level===11?Math.floor(holeMass):level===12?(progress.placed||[]).length:level>=13?progress.chests.length:level>=6?Math.round(bonusDistance):level===5?Math.round(spaceDistance):progress.kills;document.querySelector('#enemyTotal').textContent=level===6?'3':level===4?'':level===3?'4890 м':level===7?SQUID_FINISH+' м':level===8?DASH_FINISH+' м':level===9?BOUNCE_FINISH+' м':level===10?RUNNER_FINISH+' м':level===11?HOLE_GOAL+' массы':level===12?'точки':level>=13?'5 станций':level>=6?'3550 м':level===5?'27090 м':TOTAL_ENEMIES;document.querySelector('#tankStatus').style.display=level===4?'block':'none';document.querySelector('#tankCount').textContent=level===4?enemies.length:0;document.querySelector('#levelName').textContent=['','⛏️ 1. Шахта','❄️ 2. Лёд','🛩️ 3. Небо','🛡️ 4. Битва двух лагерей','🚀 5. Космос','🐍 6. Змеиный босс','🚦 7. Красный свет','⚡ 8. Геометрический рывок','🟠 9. Bounce','🏃 10. Раннер','🕳️ 11. Чёрная дыра','📐 12. Координаты','⚡ 13. Степени','🛗 14. Лифт','🏭 15. Факториал','🌱 16. Фибоначчи','🪞 17. Знаки','📏 18. Модуль'][level];document.querySelector('#chestTotal').textContent=chests.length;document.querySelector('#checkpoint').textContent=checkpoints[progress.checkpoint].name};hud();
 function show(html){
  viewToken++;
  // All enemies and their projectiles freeze during mathematical exercises.
@@ -1581,22 +1595,24 @@ function drawCoordBackdrop(){
 
 // Chapters 13–17. Five interactive workshops share one accessible, offline UI.
 const academyWorld=document.querySelector('#academyWorld');
-const academyKeys={13:'powers',14:'elevator',15:'factorial',16:'fibonacci',17:'signs'};
-const academyNames={13:'⚡ Кузница степеней',14:'🛗 Лифт координат',15:'🏭 Фабрика факториалов',16:'🌱 Сад Фибоначчи',17:'🪞 Лаборатория знаков'};
-const academyThemes={13:'Строй энергетические башни: каждый множитель — новый этаж мощности.',14:'Путешествуй по этажам вверх и вниз, затем по координатной карте.',15:'Расставляй роботов по местам и запускай цепочку произведений.',16:'Выращивай последовательность: каждое новое семя рождается из двух предыдущих.',17:'Управляй направлениями и выясни, как работают отрицательные множители.'};
+const academyKeys={13:'powers',14:'elevator',15:'factorial',16:'fibonacci',17:'signs',18:'modulus'};
+const academyNames={13:'⚡ Кузница степеней',14:'🛗 Лифт координат',15:'🏭 Фабрика факториалов',16:'🌱 Сад Фибоначчи',17:'🪞 Лаборатория знаков',18:'📏 Экспедиция к нулю'};
+const academyThemes={13:'Строй энергетические башни: каждый множитель — новый этаж мощности.',14:'Путешествуй по этажам вверх и вниз, затем по координатной карте.',15:'Расставляй роботов по местам и запускай цепочку произведений.',16:'Выращивай последовательность: каждое новое семя рождается из двух предыдущих.',17:'Управляй направлениями и выясни, как работают отрицательные множители.',18:'Измеряй расстояние до нуля, ищи пары и раскрывай тайну вертикальных черт.'};
 const academyStagesMeta={
  13:['Ноль и единица','Квадраты и кубы','Башня двоек','Энергия 3, 4 и 5','Финальные реакторы'],
  14:['Лифт вверх и вниз','Коридор вправо и влево','Координатная карта','Переходы между этажами','Экспедиция в четыре четверти'],
  15:['Все рассадки','Малые факториалы','Конвейер 5–6','Большие множители','Миллионы перестановок'],
  16:['Первые ростки','Молодые побеги','Ветви последовательности','Загадки пропущенных чисел','Дерево Фибоначчи'],
- 17:['Поворот направления','Знаки и числа','Тройные цепочки','Цепочки из 4–5 множителей','Смешанные вычисления']
+ 17:['Поворот направления','Знаки и числа','Тройные цепочки','Цепочки из 4–5 множителей','Смешанные вычисления'],
+ 18:['Дойди до нуля','Найди расстояние','Зеркальные пары','Тайна черточек | |','Экспедиция мастера']
 };
 const academyFacts={
  13:['Для любого ненулевого числа a⁰ = 1. Число 0⁰ в школьных заданиях не используем.','Квадрат — два одинаковых множителя, куб — три.','2¹⁰ — это десять двоек в произведении, а не 2 × 10.','В каждой степени повторяется одно и то же основание.','Степени быстро растут. 9² = 81, а 2¹⁰ = 1024.'],
  14:['0 — уровень земли. Этажи ниже нуля записываются со знаком минус.','По оси X вправо — плюс, влево — минус.','В записи (X; Y) сначала горизонталь, потом вертикаль.','Отрицательное смещение означает движение в противоположную сторону.','В координатной плоскости четыре четверти. Точки могут быть в любой из них.'],
  15:['Для трёх разных роботов есть 3 × 2 × 1 = 6 способов рассадки.','0! = 1 и 1! = 1 — особые правила.','5! = 120: столько порядков у пяти разных предметов.','7! = 5040, а 8! = 40320.','10! = 3 628 800 — столько способов расставить десять разных книг в ряд.'],
  16:['Фибоначчи: 0, 1, 1, 2, 3, 5, 8… Новое число равно сумме двух предыдущих.','Числа Фибоначчи помогают описывать некоторые модели роста.','У подсолнухов и шишек иногда видны спирали с числами из последовательности.','Это не волшебный закон для всего в природе, а полезная математическая модель.','Последовательность встречается в алгоритмах, задачах о ветвлении и счёте способов.'],
- 17:['Минус — смена направления. Две смены возвращают исходное направление.','Модули перемножаются, а знак зависит от знаков множителей.','Нечётное число отрицательных множителей даёт минус.','Чётное число отрицательных множителей даёт плюс.','Сначала выполняем умножение, затем сложение и вычитание.']
+ 18:['Модуль — расстояние от числа до нуля. Расстояние не бывает отрицательным.','От −4 до нуля четыре шага, значит |−4| = 4.','Числа −5 и +5 стоят по разные стороны от нуля, но одинаково далеко.','Вертикальные черты |−3| читают как «модуль минус трёх». Это 3.','Модуль 0 равен 0. Модуль любого другого числа положителен.'],
+ 17:['Минус — смена направления. Две смены возвращают первоначальное направление.','Модули перемножаются, а знак зависит от знаков множителей.','Нечётное число отрицательных множителей даёт минус.','Чётное число отрицательных множителей даёт плюс.','Сначала выполняем умножение, затем сложение и вычитание.']
 };
 const academyRng=rngFor('academy-chapter-v1');
 const academyRand=(a,b)=>rint(academyRng,a,b);
@@ -1632,6 +1648,13 @@ function academyTasksBuild(){
   [f(9),f(10),f(11)],
   shuffle([miss(academyRand(5,7)),miss(academyRand(8,10)),miss(academyRand(11,12)),miss(academyRand(6,11))],academyRng),
   [f(12),f(13),f(14),f(15),f(16)]
+ ]}
+ if(level===18){const t=(n,kind='distance')=>({type:'modulus',n,kind});return [
+ [t(3,'walk'),t(-2,'walk'),t(0,'walk'),t(-4,'walk')],
+ [t(-3),t(5),t(-1),t(0),t(-6)],
+ [t(4,'pair'),t(2,'pair'),t(6,'pair'),t(1,'pair')],
+ [t(-7,'bars'),t(8,'bars'),t(0,'bars'),t(-9,'bars'),t(10,'bars')],
+ [t(-5,'challenge'),t(7,'challenge'),t(-10,'challenge'),t(9,'challenge'),t(0,'challenge')]
  ]}
  if(level===17){const s=(...factors)=>({type:'signchain',factors}),m=(a,b,op='+')=>({type:'signmixed',a,b,op});const rc=n=>s(...Array.from({length:n},()=>academyRand(1,4)*(academyRng()<.5?-1:1)));return [
   [s(-1,1),s(1,-1),s(-1,-1),s(1,1),s(-1,2),s(-1,-2)],
@@ -1676,10 +1699,11 @@ function acNumericCheck(){if(paused||dead)return;const t=acTask(),w=acWork(),fie
   w.step=step+1;w.value=target;w.attempt='';save();acSuccess(`${acFmt(current)} × ${t.b} = ${acFmt(target)}. Следующий множитель!`);return;
  }
  if(t.type==='factorial'){
-  const next=w.next??1,prev=w.value??1,target=t.n===0?1:prev*next;
-  if(v!==target){acError(`Вспомни: ${acFmt(prev)} × ${next} = ?`);return}
-  if(t.n===0||next>=t.n){acTaskSolved(`${t.n}! = ${acFmt(acFact(t.n))}. Конвейер завершён!`);return}
-  w.next=next+1;w.value=target;w.attempt='';save();acSuccess(`${acFmt(prev)} × ${next} = ${acFmt(target)}. Продолжай умножать!`);return;
+  if(w.factorialOrder!=='descending'){w.factorialOrder='descending';w.next=Math.max(1,t.n-1);w.value=Math.max(1,t.n);w.attempt='';}
+  const next=w.next,prev=w.value,target=t.n<=1?1:prev*next;
+  if(v!==target){acError(t.n<=1?'По правилу 0! = 1 и 1! = 1.':`Считай слева направо: ${acFmt(prev)} × ${next} = ?`);return}
+  if(t.n<=1||next<=1){acTaskSolved(`${t.n}! = ${acFmt(acFact(t.n))}. Все множители учтены!`);return}
+  w.next=next-1;w.value=target;w.attempt='';save();acSuccess(`${acFmt(prev)} × ${next} = ${acFmt(target)}. Теперь умножай на ${w.next}!`);return;
  }
  if(t.type==='fib'||t.type==='fib-missing'){
   const expected=acFib(t.n);if(v!==expected){acError('Сложи два числа перед пропуском, а не перемножай их.');return}
@@ -1712,12 +1736,23 @@ function acNumberInput(placeholder='Введи результат'){return `<div
 function acMoveView(t,w){const x=Number.isInteger(w.x)?w.x:t.start[0],y=Number.isInteger(w.y)?w.y:t.start[1];const task=t.mode==='delta'?`Начни с (${t.start[0]}; ${t.start[1]}). Переместись на ${t.delta[0]>=0?'+':''}${t.delta[0]} по X и на ${t.delta[1]>=0?'+':''}${t.delta[1]} по Y.`:t.mode==='floor'?`Лифт: найди этаж ${t.target[1]} (нулевой — уровень земли).`:t.mode==='horizontal'?`По коридору найди X = ${t.target[0]}. Этаж Y = 0.`:`Найди точку (${t.target[0]}; ${t.target[1]}). Сначала X, потом Y.`;
  return `<div class="ac-guide">🎯 ${task}</div>${acGrid(t,w)}<div class="ac-expression" style="font-size:25px">Сейчас: X = ${x}, Y = ${y} · (${x}; ${y})</div><div class="ac-pad"><span></span><button data-ac-move="0,1" title="Вверх, Y плюс">↑</button><span></span><button data-ac-move="-1,0" title="Влево, X минус">←</button><button data-ac="move-reset" title="Вернуться в начало">⌂</button><button data-ac-move="1,0" title="Вправо, X плюс">→</button><span></span><button data-ac-move="0,-1" title="Вниз, Y минус">↓</button><span></span></div><div class="ac-actions"><button class="btn" data-ac="move-check">📍 Проверить точку</button></div>`;
 }
-function acPermView(t,w){const n=t.n,items=shuffle(['🤖','🦊','🐼'],rngFor('academy-permutation-robots-'+n)).slice(0,n),picks=Array.isArray(w.picks)?w.picks:[],saved=Array.isArray(w.saved)?w.saved:[],total=acFact(n);
- return `<div class="ac-guide">Рассади ${n} разных персонажей на ${n} мест. Нажимай на них в нужном порядке. Каждый новый порядок попадёт в коллекцию. Найди <b>все ${total}</b> расстановок.</div><div class="ac-demo-row">${Array.from({length:n},(_,i)=>`<span class="ac-slot ${i<picks.length?'filled':''}" data-ac-slot="${i}">${picks[i]!==undefined?items[picks[i]]:'Место '+(i+1)}</span>`).join('')}</div><div class="ac-demo-row" style="margin:15px 0">${items.map((v,i)=>`<button class="ac-guest" data-ac-guest="${i}" ${picks.includes(i)?'disabled style="opacity:.3"':''}>${v}</button>`).join('')}</div><div class="ac-actions"><button class="btn blue" data-ac="perm-clear">↶ Очистить текущую рассадку</button></div><div class="ac-sub">Найдено: ${saved.length} / ${total}</div><div class="ac-arrangements">${saved.map(s=>`<div class="ac-arrangement">${s.split('').map(i=>items[+i]).join(' ')}</div>`).join('')||'<span class="ac-chip">Пока ни одной рассадки</span>'}</div>`;
+function acPermView(t,w){
+ const n=t.n,items=shuffle(['🤖','🦊','🐼'],rngFor('academy-permutation-robots-'+n)).slice(0,n);
+ const picks=Array.isArray(w.picks)?w.picks:[],saved=Array.isArray(w.saved)?w.saved:[],total=acFact(n),complete=saved.length>=total;
+ const next=picks.length,latest=w.lastPerm||saved.at(-1)||'';
+ const slotHtml=Array.from({length:n},(_,i)=>`<div class="perm-seat ${i<picks.length?'occupied':i===next&&!complete?'target':''}" data-ac-slot="${i}"><small>${i+1}-е место</small><span>${picks[i]!==undefined?items[picks[i]]:complete?'✓':'+'}</span></div>`).join('');
+ const guestHtml=items.map((v,i)=>`<button class="perm-person" type="button" data-ac-guest="${i}" ${complete||picks.includes(i)?'disabled':''}>${v}</button>`).join('');
+ const cards=saved.map((s,i)=>`<div class="perm-found ${s===latest?'latest':''}"><small>${i+1}</small><span>${s.split('').map(j=>items[+j]).join(' ')}</span>${s===latest?'<b>✓</b>':''}</div>`).join('');
+ return `<div class="perm-workshop"><div class="perm-topline"><span>🎯 Собери ${total} разных порядков</span><strong>${saved.length} / ${total}</strong></div><div class="perm-progress"><div style="width:${100*saved.length/total}%"></div></div><div class="perm-instruction">${complete?'🎉 Все варианты собраны!':picks.length===0?'👇 Нажми на первого персонажа — он займёт место №1.':`👇 Отлично! Теперь выбери персонажа для места №${next+1}.`}</div><div class="perm-seats">${slotHtml}</div>${!complete?`<div class="perm-people"><div class="perm-label">Выбирай по очереди →</div><div class="perm-person-row">${guestHtml}</div></div><button type="button" class="perm-reset" data-ac="perm-clear" ${!picks.length?'disabled':''}>↶ Отменить текущий порядок</button>`:''}<div class="perm-collection"><div class="perm-collection-title">📚 Собранные порядки <span>${saved.length} из ${total}</span></div><div class="perm-found-grid">${cards||'<div class="perm-empty">Пока пусто. Выбери персонажей выше 👆</div>'}</div></div>${complete?'<div class="perm-congrats">🏆 Ты нашёл все перестановки! Нажми «Следующее испытание» ниже.</div>':''}</div>`;
 }
-function acFactorialView(t,w){const n=t.n,next=w.next??1,value=w.value??1;
- const chain=n===0?'Пустая расстановка: 0! = 1':Array.from({length:n},(_,i)=>n-i).join(' × ');
- return `<div class="ac-expression">${n}! = ?</div><div class="ac-steps">${n===0?'<span class="ac-step current">0!</span>':Array.from({length:n},(_,i)=>`<span class="ac-step ${i+1<next?'done':i+1===next?'current':''}">${i+1}</span>`).join('')}</div><div class="ac-guide">${chain}<p>Вычисляем постепенно: <b>${n===0?'по правилу 0!':acFmt(value)+' × '+next+' = ?'}</b></p></div>${w.done?'':acNumberInput()}`;
+function acFactorialView(t,w){
+ const n=t.n;
+ if(w.factorialOrder!=='descending'){w.factorialOrder='descending';w.next=Math.max(1,n-1);w.value=Math.max(1,n);w.attempt='';save()}
+ const next=w.next,value=w.value;
+ const chain=n===0?'0! = 1 — один способ ничего не расставлять':n===1?'1! = 1 — один персонаж, одно место':`${n}! = ${Array.from({length:n},(_,i)=>n-i).join(' × ')}`;
+ const equation=n<=1?`${n}! = ?`:`${acFmt(value)} × ${next} = ?`;
+ const done=n<=1?0:n-next;
+ return `<div class="ac-expression">${n}! = ?</div><div class="ac-guide" style="text-align:center"><b>${chain}</b><p>${n<=1?'Запомни особое правило.':'Начинаем с самого большого множителя и идём к единице.'}</p></div><div class="ac-steps">${n<=1?`<span class="ac-step current">${n}!</span>`:Array.from({length:n},(_,i)=>`<span class="ac-step ${i<done?'done':i===done?'current':''}">${n-i}</span>`).join('')}</div><div class="ac-guide" style="text-align:center"><p>Шаг ${Math.max(1,done)} из ${Math.max(1,n-1)}:</p><div style="font-size:clamp(25px,6vw,42px);font-weight:900;color:#ffe08b">${equation}</div><p>${n<=1?'Введи 1.':'Введи результат этого умножения.'}</p></div>${w.done?'':acNumberInput()}`;
 }
 function acFibView(t,w){const n=t.n,lo=Math.max(0,n-7),end=t.type==='fib-missing'?n+1:n,indices=Array.from({length:end-lo+1},(_,i)=>lo+i);
  const garden=`<div class="ac-garden">${indices.slice(-7).map(i=>`<div class="ac-plant ${i===n?'future':''}"><span class="leaf">${i===n?'🌱':i%3===0?'🌻':i%3===1?'🌿':'🌼'}</span><div class="stem" style="--h:${i-lo+1}"></div><div class="pot">F${i}</div></div>`).join('')}</div>`;
@@ -1728,7 +1763,21 @@ function acSignView(t,w){const product=t.factors.reduce((a,b)=>a*b,1),minus=t.fa
  return `<div class="ac-expression">${t.factors.map(acSigned).join(' × ')} = ?</div>${arrows}<div class="ac-steps">${t.factors.map((v,i)=>`<span class="ac-step ${v<0?'current':''}">${acSigned(v)}</span>`).join('')}</div><div class="ac-guide">Отрицательных множителей: <b>${minus}</b>. Сначала выбери знак, затем умножь числа без минусов.</div><div class="ac-sign-tiles"><button data-ac-sign="+" class="${w.sign==='+'?'active':''}">+ плюс</button><button data-ac-sign="-" class="${w.sign==='-'?'active':''}">− минус</button></div>${w.done?'':acNumberInput('Модуль результата')}`;
 }
 function acMixedView(t,w){const term=a=>a.map(acSigned).join(' × ');return `<div class="ac-expression" style="font-size:clamp(19px,2.8vw,33px)">${term(t.a)} ${t.op} ${term(t.b)} = ?</div><div class="ac-guide">Сначала два произведения (с учётом знаков), затем сложение или вычитание. Впиши результаты <b>со знаком</b>.</div><div class="ac-demo-row"><label>1-е произведение<input class="ac-input" data-ac-mixed="0" style="width:160px;display:block" value="${w.mixedValues?.[0]||''}" placeholder="?" inputmode="numeric"></label><label>2-е произведение<input class="ac-input" data-ac-mixed="1" style="width:160px;display:block" value="${w.mixedValues?.[1]||''}" placeholder="?" inputmode="numeric"></label><label>Общий ответ<input class="ac-input" data-ac-mixed="2" style="width:160px;display:block" value="${w.mixedValues?.[2]||''}" placeholder="?" inputmode="numeric"></label></div><div class="ac-actions"><button class="btn" data-ac="mixed-check">✓ Проверить все три</button></div>`}
-function academyRender(){if(level<13)return;const stage=acStageIndex();const allDone=stage>=5;const task=allDone?null:acTask(),w=acWork(),taskCount=acTasks().length,step=acTaskIndex();
+
+function acModulusView(t,w){
+ const n=t.n,abs=Math.abs(n),selected=w.selected;
+ const width=690,left=32,step=width/20;
+ let svg=`<svg viewBox="0 0 754 210" style="width:100%;height:auto;display:block;touch-action:manipulation" role="img" aria-label="Числовая прямая от минус десяти до плюс десяти"><defs><linearGradient id="modBeam" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffd979"/><stop offset="1" stop-color="#6ff6d0"/></linearGradient></defs><path d="M32 112H722" stroke="#a7c9ef" stroke-width="4" stroke-linecap="round"/>`;
+ for(let i=-10;i<=10;i++){
+  const x=left+(i+10)*step;
+  svg+=`<path d="M${x} 104V120" stroke="${i===0?'#ffdf8b':'#8db7e1'}" stroke-width="${i===0?4:2}"/><text x="${x}" y="145" text-anchor="middle" font-size="${i===0?21:16}" font-weight="800" fill="${i===0?'#ffe18d':'#e5f2ff'}">${i<0?'−'+(-i):i}</text>`;
+ }
+ const x=left+(n+10)*step,x0=left+10*step;
+ svg+=`<path d="M${Math.min(x,x0)} 83H${Math.max(x,x0)}" stroke="url(#modBeam)" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="112" r="13" fill="#ffca54" stroke="white" stroke-width="3"/><text x="${x}" y="65" text-anchor="middle" font-size="24" font-weight="900" fill="#ffdf82">📍</text><text x="${x0}" y="190" text-anchor="middle" font-size="21" font-weight="800" fill="#8df5cc">🏠 Ноль</text></svg>`;
+ const prompt=t.kind==='walk'?`Ты стоишь в точке ${n}. Сколько шагов до домика в нуле?`:t.kind==='pair'?`Два путешественника стоят в точках ${n} и ${-n}. Как далеко каждый от нуля?`:t.kind==='bars'?`Чему равен модуль числа ${n}?`:t.kind==='challenge'?`Найди |${n}|. Не забудь: модуль — расстояние.`:`Сколько делений от ${n} до 0?`;
+ return `<div class="ac-equation" style="font-size:clamp(30px,7vw,54px)">${t.kind==='bars'||t.kind==='challenge'?'|'+n+'| = ?':'📍 '+(n<0?'−'+(-n):n)+' → 🏠 0'}</div><div class="ac-mod-map">${svg}<div style="text-align:center;color:#c8e3fa;font-size:clamp(15px,3.5vw,22px)">${w.done?'🟢 Пройдено '+abs+' шагов':`✨ Светлая дорожка показывает путь до нуля`}</div></div><p class="ac-mod-prompt">${prompt}</p><div class="ac-mod-choices">${[...new Set([abs,Math.max(0,abs-1),Math.min(10,abs+1),abs===0?2:0])].sort((a,b)=>a-b).map(v=>`<button class="btn ${selected===v?'ac-mod-selected':'blue'}" data-mod-value="${v}" ${w.done?'disabled':''}>${v} ${selected===v?'✓':''}</button>`).join('')}</div><div class="ac-mod-actions"><button class="btn" data-mod-check ${w.done?'disabled':''}>✓ Проверить расстояние</button></div><p style="font-size:clamp(15px,3.3vw,20px);color:#cde6ff">${w.done?`Верно! ${abs} ${abs===1?'шаг':'шагов'} до нуля. <b>|${n}| = ${abs}</b>.`:'Выбери число, затем нажми «Проверить». Клавиатура не нужна.'}</p>`;
+}
+function academyRender(){if(level<13)return;document.body.classList.toggle('ac-perm-mode',acTask()?.type==='perm');const stage=acStageIndex();const allDone=stage>=5;const task=allDone?null:acTask(),w=acWork(),taskCount=acTasks().length,step=acTaskIndex();
  if(!allDone&&task?.type==='move'&&!Number.isInteger(w.x)){w.x=task.start[0];w.y=task.start[1]}
  let content='';if(allDone)content=`<div class="ac-stage-done"><h2>🏆 Все станции пройдены!</h2><p>Ты освоил главу и заработал награды.</p><button class="btn" data-ac="win">🏆 Посмотреть победу</button></div>`;
  else if(task.type==='power')content=acPowerView(task,w);
@@ -1736,6 +1785,7 @@ function academyRender(){if(level<13)return;const stage=acStageIndex();const all
  else if(task.type==='perm')content=acPermView(task,w);
  else if(task.type==='factorial')content=acFactorialView(task,w);
  else if(task.type==='fib'||task.type==='fib-missing')content=acFibView(task,w);
+ else if(task.type==='modulus')content=acModulusView(task,w);
  else if(task.type==='signchain')content=acSignView(task,w);
  else if(task.type==='signmixed')content=acMixedView(task,w);
  const stageName=allDone?'Глава завершена':academyStagesMeta[level][stage];
@@ -1744,8 +1794,9 @@ function academyRender(){if(level<13)return;const stage=acStageIndex();const all
 function academyHint(){if(level<13||dead||paused)return;const t=acTask(),w=acWork();if(t.type==='power')acMessage=t.e<=1?'При степени 0 ненулевое число даёт 1; при степени 1 — само число.':`Ты уже получил ${acFmt(w.value??t.b)}. Умножь его ещё на ${t.b}.`;
  else if(t.type==='move')acMessage=`Начни с (${w.x}; ${w.y}). X меняется по горизонтали, Y — по вертикали. Цель: (${t.target[0]}; ${t.target[1]}).`;
  else if(t.type==='perm')acMessage='Поставь одного персонажа первым и перебери всех остальных на втором месте. Затем поменяй первого.';
- else if(t.type==='factorial')acMessage=`Следующий шаг: ${acFmt(w.value??1)} × ${w.next??1}. Факториал — произведение всех чисел от 1 до n.`;
+ else if(t.type==='factorial')acMessage=`Факториал: умножай числа от ${t.n} до 1 по порядку. Начни с ${t.n} × ${Math.max(1,t.n-1)}.`;
  else if(t.type==='fib'||t.type==='fib-missing')acMessage=`Сложи ${acFmt(acFib(t.n-2))} и ${acFmt(acFib(t.n-1))}.`;
+ else if(t.type==='modulus')acMessage=`Начни с точки ${t.n}. Посчитай клеточки до 0. Их ${Math.abs(t.n)}. Модуль — это расстояние, поэтому ответ не может быть отрицательным.`;
  else if(t.type==='signchain')acMessage='Каждый минус переворачивает направление. Чётное число минусов даёт плюс, нечётное — минус.';
  else acMessage='Сначала вычисли каждое умножение, потом сложи или вычти полученные числа.';
  acKind='';academyRender();}
@@ -1753,8 +1804,9 @@ function academyResetOnDeath(){if(level<13)return;progress.academyStep=0;progres
 function academyLesson(page){if(level<13)return;const lesson={
  13:[['⚡ Что такое степень?',`<div class="ac-demo-row"><span class="ac-demo-tile">2 × 2 × 2</span><span class="ac-big">= 2³</span></div><p>2 — основание, 3 — показатель степени. Это три одинаковых множителя, а не 2 × 3.</p>`],['🔋 Квадрат и куб',`<div class="ac-demo-row"><span class="ac-demo-tile">3² = 3 × 3 = 9</span><span class="ac-demo-tile">3³ = 3 × 3 × 3 = 27</span></div><p>В четвёртой степени число умножают само на себя четыре раза. В десятой — десять.</p>`],['0️⃣ Ноль и единица',`<div class="ac-demo-row"><span class="ac-demo-tile">5⁰ = 1</span><span class="ac-demo-tile">5¹ = 5</span><span class="ac-demo-tile">0³ = 0</span></div><p>Для ненулевого основания степень 0 равна 1. 1 в любой неотрицательной целой степени равно 1. Случай 0⁰ не используем.</p>`]],
  14:[['🛗 Откуда взялся минус?',`<div class="ac-big">+3 ↑<br>0 🏠<br>−3 ↓</div><p>Выше земли — положительные этажи, ниже — отрицательные. С нулевого этажа вниз на три — этаж −3.</p>`],['↔️ Координата X',`<div class="ac-big">−3 ← 0 → +3</div><p>X — горизонталь: влево минус, вправо плюс. На оси Y вверх плюс, вниз минус.</p>`],['📍 Два числа в паре',`<div class="ac-big">(−2; 3)</div><p>Сначала на две клетки влево по X, потом на три вверх по Y. Это одна точка на координатной плоскости.</p>`]],
- 15:[['🏭 Зачем факториал?',`<div class="ac-demo-row"><span class="ac-demo-tile">🐼 🦊 🤖</span><span class="ac-demo-tile">🐼 🤖 🦊</span><span class="ac-demo-tile">🦊 🐼 🤖</span></div><p>Трёх разных друзей можно расставить в ряд шестью способами. Мы считаем порядки, а не просто выбираем набор.</p>`],['🔢 Как считать?',`<div class="ac-big">4! = 4 × 3 × 2 × 1 = 24</div><p>Первое место — 4 варианта, второе — 3, третье — 2, четвёртое — 1. Перемножаем варианты.</p>`],['✨ Интересные факты',`<div class="ac-big">0! = 1<br>10! = 3 628 800</div><p>Пустая расстановка одна: ничего не расставлять. Десять разных книг можно расположить в ряд более чем тремя миллионами способов!</p>`]],
+ 15:[['🏭 Зачем факториал?',`<p style="margin:0 0 12px">У нас <b>три разных друга</b>: 🐼 🦊 🤖. Сколько разных порядков получится, если поставить их в ряд?</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;box-sizing:border-box"><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #77d5a6;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">1.</span>🐼 🦊 🤖</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #77d5a6;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">2.</span>🐼 🤖 🦊</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #84baf2;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">3.</span>🦊 🐼 🤖</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #84baf2;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">4.</span>🦊 🤖 🐼</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #f4c778;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">5.</span>🤖 🐼 🦊</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 4px;border:2px solid #f4c778;border-radius:14px;background:#183252;white-space:nowrap;font-size:clamp(18px,4vw,29px)"><span style="font-size:13px;color:#d9e9ff">6.</span>🤖 🦊 🐼</div></div><p style="margin:14px 0 6px"><b>Вот все 6 перестановок!</b> В каждой паре первым стоит один и тот же друг, а два остальных меняются местами.</p><p style="margin:6px 0">🐼 первым — <b>2</b> варианта; 🦊 первым — <b>2</b>; 🤖 первым — <b>2</b>.</p><div class="ac-big" style="font-size:clamp(21px,5vw,32px)">3 × 2 × 1 = 6 = 3!</div><p style="margin:6px 0 0">На первое место — 3 выбора, на второе — 2, на третье остаётся 1. Порядок важен: 🐼 🦊 🤖 и 🦊 🐼 🤖 — разные варианты.</p>`],['🔢 Как считать?',`<div class="ac-big">4! = 4 × 3 × 2 × 1 = 24</div><p>Первое место — 4 варианта, второе — 3, третье — 2, четвёртое — 1. Перемножаем варианты.</p>`],['✨ Интересные факты',`<div class="ac-big">0! = 1<br>10! = 3 628 800</div><p>Пустая расстановка одна: ничего не расставлять. Десять разных книг можно расположить в ряд более чем тремя миллионами способов!</p>`]],
  16:[['🌱 Как растёт последовательность?',`<div class="ac-demo-row">${[0,1,1,2,3,5,8].map(n=>`<span class="ac-demo-tile">${n}</span>`).join('')}</div><p>Начинаем с 0 и 1. Каждое следующее число равно сумме двух предыдущих: 3 + 5 = 8.</p>`],['🌻 Где встречается?',`<div class="ac-big">🌻 🌲 🌀</div><p>У некоторых подсолнухов и шишек можно наблюдать спирали, количество которых связано с числами Фибоначчи. Но не всё в природе им подчиняется.</p>`],['🧩 Для чего полезно?',`<div class="ac-demo-row"><span class="ac-demo-tile">0</span><span class="ac-demo-tile">1</span><span class="ac-demo-tile">1</span><span class="ac-demo-tile">2</span><span class="ac-demo-tile">3</span></div><p>Последовательность помогает учиться искать закономерности, изучать алгоритмы и считать варианты некоторых действий.</p>`]],
+ 18:[['📏 Что такое модуль?',`<p>Представь, что ты стоишь на дорожке в точке <b>−3</b>. Домик 🏠 находится в точке <b>0</b>.</p><div class="ac-big">−3 → −2 → −1 → 🏠 0</div><p>До домика <b>3 шага</b>. Это расстояние. Его называют <b>модулем числа</b>.</p><div class="ac-big">|−3| = 3</div>`],['🪞 Слева и справа',`<p>Если стоять в точке +3, до нуля тоже три шага.</p><div class="ac-big">−3 ← 0 → +3</div><p><b>|−3| = 3</b> и <b>|3| = 3</b>. Знак указывает сторону, но не меняет расстояние.</p>`],['📖 Как читать запись?',`<div class="ac-big">|−5| = 5</div><p>Две вертикальные черты читают «модуль». <b>Модуль минус пяти равен пяти</b>.</p><p>Никакого «минуса» в ответе: расстояние не бывает отрицательным. <b>|0| = 0</b> — от нуля до нуля идти не нужно.</p>`]],
  17:[['🪞 Знак — это поворот',`<div class="ac-big">→ +1<br>← −1<br>→ (−1) × (−1) = +1</div><p>Представь стрелку. Умножение на −1 меняет её направление. Два таких изменения возвращают первоначальное направление. Это наглядная модель, а не физическое доказательство.</p>`],['➖ Почему минус на минус — плюс?',`<div class="ac-demo-row"><span class="ac-demo-tile">0 = (−1) × (1 + (−1))</span></div><p>По распределительному закону: 0 = −1 + (−1) × (−1). Чтобы сумма стала нулём, второе произведение должно быть +1.</p>`],['🔗 Цепочки знаков',`<div class="ac-big">(−2) × (−3) × (−1) = −6</div><p>Два минуса дают плюс, третий снова меняет знак на минус. Чётное число отрицательных множителей — плюс; нечётное — минус.</p>`]]
  }[level]||[];
  const item=lesson[Math.max(0,Math.min(page,lesson.length-1))];
@@ -1764,10 +1816,36 @@ function academyLesson(page){if(level<13)return;const lesson={
 }
 academyWorld.addEventListener('click',e=>{
  if(level<13||dead||paused||pauseMenuOpen)return;
+ const modChoice=e.target.closest('[data-mod-value]');if(modChoice&&level===18){acWork().selected=Number(modChoice.dataset.modValue);acMessage='';acKind='';save();academyRender();return}
+ const modCheck=e.target.closest('[data-mod-check]');if(modCheck&&level===18){const w=acWork(),t=acTask();if(w.done)return;if(w.selected===undefined){acMessage='Сначала выбери число — сколько шагов до нуля?';acKind='';academyRender()}else if(w.selected===Math.abs(t.n))acTaskSolved(`Правильно! |${t.n}| = ${Math.abs(t.n)}. Это расстояние до нуля.`);else acError(`От ${t.n} до 0 не ${w.selected} шагов. Посчитай деления на дорожке.`);return}
  const move=e.target.closest('[data-ac-move]');if(move){const [dx,dy]=move.dataset.acMove.split(',').map(Number);acMove(dx,dy);return}
  const sign=e.target.closest('[data-ac-sign]');if(sign){acWork().sign=sign.dataset.acSign;save();academyRender();return}
- const guest=e.target.closest('[data-ac-guest]');if(guest){const t=acTask(),w=acWork(),idx=Number(guest.dataset.acGuest);if(!Array.isArray(w.picks))w.picks=[];if(w.picks.includes(idx))return;w.picks.push(idx);if(w.picks.length===t.n){const code=w.picks.join('');if(!Array.isArray(w.saved))w.saved=[];if(w.saved.includes(code)){w.picks=[];acMessage='Эта расстановка уже была. Попробуй другой порядок!';acKind='bad'}else{w.saved.push(code);w.picks=[];acMessage=`Новая расстановка! ${w.saved.length} из ${acFact(t.n)}.`;acKind='good';if(w.saved.length===acFact(t.n)){acTaskSolved(`Все ${acFact(t.n)} разных порядков найдены!`);return}}}save();academyRender();return}
- const slot=e.target.closest('[data-ac-slot]');if(slot){const w=acWork();if(Array.isArray(w.picks)&&w.picks.length){w.picks.pop();save();academyRender()}return}
+ const guest=e.target.closest('[data-ac-guest]');if(guest){
+  const t=acTask(),w=acWork(),idx=Number(guest.dataset.acGuest);
+  if(t.type!=='perm'||w.done)return;
+  if(!Array.isArray(w.picks))w.picks=[];
+  if(w.picks.includes(idx))return;
+  w.picks.push(idx);
+  if(w.picks.length===t.n){
+   const code=w.picks.join('');if(!Array.isArray(w.saved))w.saved=[];
+   if(w.saved.includes(code)){
+    w.picks=[];acMessage='🔁 Такой порядок уже есть в коллекции. Собери другой!';acKind='bad';
+   }else{
+    w.saved.push(code);w.lastPerm=code;w.picks=[];
+    acMessage=`✅ Новый порядок собран! ${w.saved.length} из ${acFact(t.n)}.`;acKind='good';
+    if(w.saved.length===acFact(t.n)){
+     acTaskSolved(`Все ${acFact(t.n)} разных порядков найдены!`);return;
+    }
+   }
+  }else{acMessage='';acKind=''}
+  save();academyRender();if(matchMedia('(max-width:520px)').matches)academyWorld.scrollTop=0;return;
+ }
+ const slot=e.target.closest('[data-ac-slot]');if(slot){
+  const t=acTask(),w=acWork();if(t.type!=='perm'||w.done)return;
+  const i=Number(slot.dataset.acSlot);
+  if(Array.isArray(w.picks)&&i<w.picks.length){w.picks=w.picks.slice(0,i);save();academyRender()}
+  return;
+ }
  const btn=e.target.closest('[data-ac]');if(!btn)return;
  const action=btn.dataset.ac;
  if(action==='check')acNumericCheck();else if(action==='mixed-check')acMixedCheck();else if(action==='move-check')acMoveCheck();else if(action==='move-reset'){const t=acTask();acWork().x=t.start[0];acWork().y=t.start[1];save();academyRender()}else if(action==='perm-clear'){acWork().picks=[];save();academyRender()}else if(action==='next')acNext();else if(action==='hint')academyHint();else if(action==='lesson')academyLesson(0);else if(action==='win')win();
@@ -2118,7 +2196,7 @@ function makeVennTasks(tag){
   {code:'\\',say:'разность B без A',rule:[2],why:'Разность B без A — то, что есть в B, но отсутствует в A.'},
   {code:'△',say:'только в одном круге, но не в обоих',rule:[0,2],why:'Здесь нужны элементы, которые лежат только в одном из двух множеств.'}
  ];
- const nums=shuffle(Array.from({length:17},(_,i)=>i+1),r);
+ const nums=shuffle(Array.from({length:18},(_,i)=>i+1),r);
  const parts=[[nums[0],nums[1]],[nums[2],nums[3]],[nums[4],nums[5]]];
  return ops.map((op,i)=>({...op,parts:parts.map((a,j)=>a.map(n=>n+(i*3))),name:`Отметь области: ${op.say}`,ask:`${op.say[0].toUpperCase()+op.say.slice(1)}`,math:i===2?'A \\ B':i===3?'B \\ A':`A ${op.code} B`}));
 }
@@ -2529,12 +2607,12 @@ function changeLevel(n){
  if(!canEnterLevel(n)){toast('🔒 Глава пока закрыта. Включи тестовый режим в меню, чтобы проверить её.');return}
  state.activeLevel=n;save();location.reload();
 }
-const chapterNames=['','⛏️ Заброшенная шахта','❄️ Ледяная пещера','🛩️ Небесный коридор','🛡️ Танковый город','🚀 Космический экспресс','🐍 Змеиный босс','🚦 Игра на выбывание','⚡ Геометрический рывок','🟠 Лабиринт Bounce','🏃 Дорога риска','🕳️ Город чёрных дыр','📐 Звёздный картограф','⚡ Кузница степеней','🛗 Лифт координат','🏭 Фабрика факториалов','🌱 Сад Фибоначчи','🪞 Лаборатория знаков'];
+const chapterNames=['','⛏️ Заброшенная шахта','❄️ Ледяная пещера','🛩️ Небесный коридор','🛡️ Битва двух лагерей','🚀 Космический экспресс','🐍 Змеиный босс','🚦 Игра на выбывание','⚡ Геометрический рывок','🟠 Лабиринт Bounce','🏃 Дорога риска','🕳️ Город чёрных дыр','📐 Звёздный картограф','⚡ Кузница степеней','🛗 Лифт координат','🏭 Фабрика факториалов','🌱 Сад Фибоначчи','🪞 Лаборатория знаков','📏 Экспедиция к нулю'];
 function chapterButtons(prefix){
- return Array.from({length:17},(_,i)=>i+1).map(n=>`<button class="btn blue" id="${prefix}${n}" ${canEnterLevel(n)?'':'disabled'}>${canEnterLevel(n)?chapterNames[n]:'🔒 '+chapterNames[n]}${n===level?' · сейчас':''}</button>`).join('');
+ return Array.from({length:18},(_,i)=>i+1).map(n=>`<button class="btn blue" id="${prefix}${n}" ${canEnterLevel(n)?'':'disabled'}>${canEnterLevel(n)?chapterNames[n]:'🔒 '+chapterNames[n]}${n===level?' · сейчас':''}</button>`).join('');
 }
 function bindChapterButtons(prefix){
- for(let n=1;n<=17;n++){const b=panel.querySelector('#'+prefix+n)||pausePanel.querySelector('#'+prefix+n);if(b)b.onclick=()=>{if(!canEnterLevel(n))return;if(n===level){if(pauseMenuOpen)closePause();else close()}else changeLevel(n)}}
+ for(let n=1;n<=18;n++){const b=panel.querySelector('#'+prefix+n)||pausePanel.querySelector('#'+prefix+n);if(b)b.onclick=()=>{if(!canEnterLevel(n))return;if(n===level){if(pauseMenuOpen)closePause();else close()}else changeLevel(n)}}
 }
 function openPause(){
  if(pauseMenuOpen)return;
@@ -2573,12 +2651,12 @@ function win(){
  const textWin={10:'Ты пролетел опасную трассу и выбрал финальный бокс! Запуск: '+(progress.launchDistance||0)+' м, очки: '+(progress.points||0)+'.',11:'Ты вырос в огромную чёрную дыру, поглотил городские объекты и избежал опасных соперников!',12:'Ты освоил координаты X и Y, нашёл точки с плюсами и минусами и собрал семь чертежей, включая котика и настоящие созвездия Кассиопея и Лев!',13:'Ты собрал степени от нулевой до десятой и научился умножать числа последовательно!',14:'Ты прошёл этажи ниже нуля и нашёл точки по координатам!',15:'Ты построил все рассадки и вычислил факториалы до 10!',16:'Ты вырастил последовательность Фибоначчи!',17:'Ты освоил знаки произведений и длинные цепочки с минусами!',8:'Ты прошёл неоновые препятствия и решил задачи по разным темам!',9:'Ты прокатил шарик через длинный лабиринт и раскрыл все секретные коды!',6:'Ты победил змеиного босса и понял формулу суммы последовательных чисел!',7:'Ты дошёл до финиша и освоил простые задачи по комбинаторике!',5:'Ты прошёл космические станции, разобрался с большими числами и раскрыл сложные скобки!',1:'Ты открыл сундуки и победил слизней!',2:'Теперь ты умеешь находить отрицательные и противоположные числа!',3:'Ты преодолел облачные башни и открыл все небесные комнаты!',4:'Ты прошёл все три математические станции и открыл городские ворота! Танки больше не мешают переходу.'};
  show(`<h1>🏆 Глава ${level} пройдена!</h1><p>${textWin[level]}</p>
  <h2>🪙 Всего золота: ${state.gold}</h2>
- <p>${next<=17?'Следующая глава открыта: <b>'+chapterNames[next]+'</b>.':'Поздравляем! Ты прошёл все семнадцать глав.'}</p>
- ${next<=17?`<button class="btn" id="next">Перейти на уровень ${next}</button>`:''}
+ <p>${next<=18?'Следующая глава открыта: <b>'+chapterNames[next]+'</b>.':'Поздравляем! Ты прошёл все восемнадцать глав.'}</p>
+ ${next<=18?`<button class="btn" id="next">Перейти на уровень ${next}</button>`:''}
  <button class="btn blue" id="winHome">🏠 В главное меню</button>
  <button class="btn blue" id="winChoose">🗺️ Выбрать другой уровень</button>
  <button class="btn blue" id="stay">▶ Остаться на этом уровне</button>`);
- if(next<=17)panel.querySelector('#next').onclick=()=>changeLevel(next);
+ if(next<=18)panel.querySelector('#next').onclick=()=>changeLevel(next);
  panel.querySelector('#winHome').onclick=intro;
  panel.querySelector('#winChoose').onclick=intro;
  panel.querySelector('#stay').onclick=close;
@@ -2627,8 +2705,8 @@ function showTransferMenu(){
  panel.querySelector('#transferBack').onclick=intro;
 }
 function intro(){
- const desc={1:'Исследуй шахту, стреляй по слизням и открывай математические сундуки.',2:'Изучи отрицательные числа в ледяном лабиринте. Сначала найди числовую прямую.',3:'Лети на самолётике через воздушные препятствия. Пробел — взмах вверх. После участка полёта войди в математическую комнату.',4:'Управляй танком! W/S — ход, A/D — поворот корпуса, мышь — башня, ЛКМ — снаряд. Пройди три станции и реши финальный математический код — после него сразу откроется меню победы. Уничтожение танков приносит дополнительное золото, но не блокирует переход. Пока решаешь задания, бой на паузе.',5:'Космический экспресс! Корабль летит сам, а ты управляешь полосой. Сначала около 27 секунд полёта и тренировки, затем математическая станция. Обходи препятствия или сбивай их лазером. После заданий нажми «Продолжить полёт».',6:'Змеиный босс: три настоящих сражения с огромным извивающимся червём. Уничтожай сегменты, уклоняйся от яда и рывков. После победы ищи портал с математикой: формула суммы 1 + 2 + … + n.',7:'Красный свет, зелёный свет: беги вместе с ботами только на зелёный. На красный остановись! Путь стал короче. На станциях расставляй флаги и пробирки.',8:'Неоновая аркада с порталами: обратная гравитация, ракета, мини-куб и ускорение. Прыгай, летай, уклоняйся от пил и дронов. На трёх воротах — математика вперемешку.',9:'Трёхэтажный лабиринт Bounce! Перемещайся влево и вправо, карабкайся и спускайся по лестницам, ищи секретные звёзды и замки на разных этажах.',10:'ГОНКА РИСКА! Герой автоматически бежит по трём дорожкам. Выбирай безопасную полосу, собирай золото и бонусы, обегай пилы и пропасти. После длинного забега выбери бокс и запусти героя как можно дальше к финишу.',11:'ГОРОД ЧЁРНЫХ ДЫР! Броди по огромному городу, поглощай машины и здания, увеличивайся, убегай от больших чёрных дыр и съедай маленькие. Два здания-лаборатории с математикой. Затем найди портал.',12:'ЗВЁЗДНЫЙ КАРТОГРАФ! Изучи оси X и Y, положительные и отрицательные координаты. Отмечай точки на сетке и соединяй их в линию, квадрат, прямоугольник и цветок.',13:'КУЗНИЦА СТЕПЕНЕЙ! Собери степени 0, 1, квадрат, куб и башню двоек до 2¹⁰. Каждый шаг вычисляй сам.',14:'ЛИФТ КООРДИНАТ! Поднимайся и спускайся по этажам, перемещайся по X и Y и ищи точки.',15:'ФАБРИКА ФАКТОРИАЛОВ! Собери все рассадки роботов и посчитай факториалы от 0! до 10!.',16:'САД ФИБОНАЧЧИ! Выращивай числа из суммы двух предыдущих, ищи пропуски и открывай новые ветви.',17:'ЛАБОРАТОРИЯ ЗНАКОВ! Научись умножать отрицательные числа, длинные цепочки и смешанные выражения.'};
- const controls=level>=13?'Мышь — взаимодействовать с математическими механизмами. В лифте — стрелки или WASD. Esc — пауза.':level===12?'Мышь или касание — выбрать карточку с координатой и отметить точку на плоскости. Esc — пауза.':level===10?'Держи A/D или ←/→ — смещаться по узкому мосту. Пробел — прыжок через пропасти и низкие барьеры. На финише — запуск из бокса.':level===11?'WASD или стрелки — двигать чёрную дыру. E — войти в лабораторию.':level===8?'Пробел / ↑ / клик — прыгать. В портале ракеты удерживай пробел для взлёта.':level===9?'A/D — катиться, пробел — прыжок; W/↑ и S/↓ — подъём и спуск по лестницам. E — замок.':level===6?'WASD — движение, мышь — прицел, ЛКМ — стрелять, E — войти в портал после победы.':level===7?'Держи W/↑ только на зелёный свет; отпусти клавишу на красный. На воротах нажми E или большую кнопку. В заданиях перетаскивай карточки на стол, собирай варианты и изучай дерево перебора.':level===3?'Пробел / клик — подлететь вверх. В комнате: WASD — ходьба, мышь + ЛКМ — стрельба, E — сундук и портал.':level===4?'W/S — ехать, A/D — повернуть корпус, мышь — повернуть башню, ЛКМ — стрелять, E — задания.':level===5?'A/D или ←/→ — выбрать одну из трёх полос. Корабль летит автоматически. Пробел или ЛКМ — лазер (можно не стрелять). E — войти на станцию.':'WASD / стрелки — ходьба, мышь + ЛКМ — стрельба, E — сундуки и двери.';
+ const desc={1:'Исследуй шахту, стреляй по слизням и открывай математические сундуки.',2:'Изучи отрицательные числа в ледяном лабиринте. Сначала найди числовую прямую.',3:'Лети на самолётике через воздушные препятствия. Пробел — взмах вверх. После участка полёта войди в математическую комнату.',4:'Два лагеря: твой слева, противники справа. Сначала спокойно потренируйся за укреплениями. Затем вражеские защитники прячутся за стенами, а штурмовики выезжают в атаку. Реши задания на трёх математических станциях и открой ворота. Во время задач бой стоит на паузе.',5:'Космический экспресс! Корабль летит сам, а ты управляешь полосой. Сначала около 27 секунд полёта и тренировки, затем математическая станция. Обходи препятствия или сбивай их лазером. После заданий нажми «Продолжить полёт».',6:'Змеиный босс: три настоящих сражения с огромным извивающимся червём. Уничтожай сегменты, уклоняйся от яда и рывков. После победы ищи портал с математикой: формула суммы 1 + 2 + … + n.',7:'Красный свет, зелёный свет: беги вместе с ботами только на зелёный. На красный остановись! Путь стал короче. На станциях расставляй флаги и пробирки.',8:'Неоновая аркада с порталами: обратная гравитация, ракета, мини-куб и ускорение. Прыгай, летай, уклоняйся от пил и дронов. На трёх воротах — математика вперемешку.',9:'Трёхэтажный лабиринт Bounce! Перемещайся влево и вправо, карабкайся и спускайся по лестницам, ищи секретные звёзды и замки на разных этажах.',10:'ГОНКА РИСКА! Герой автоматически бежит по трём дорожкам. Выбирай безопасную полосу, собирай золото и бонусы, обегай пилы и пропасти. После длинного забега выбери бокс и запусти героя как можно дальше к финишу.',11:'ГОРОД ЧЁРНЫХ ДЫР! Броди по огромному городу, поглощай машины и здания, увеличивайся, убегай от больших чёрных дыр и съедай маленькие. Два здания-лаборатории с математикой. Затем найди портал.',12:'ЗВЁЗДНЫЙ КАРТОГРАФ! Изучи оси X и Y, положительные и отрицательные координаты. Отмечай точки на сетке и соединяй их в линию, квадрат, прямоугольник и цветок.',13:'КУЗНИЦА СТЕПЕНЕЙ! Собери степени 0, 1, квадрат, куб и башню двоек до 2¹⁰. Каждый шаг вычисляй сам.',14:'ЛИФТ КООРДИНАТ! Поднимайся и спускайся по этажам, перемещайся по X и Y и ищи точки.',15:'ФАБРИКА ФАКТОРИАЛОВ! Собери все рассадки роботов и посчитай факториалы от 0! до 10!.',16:'САД ФИБОНАЧЧИ! Выращивай числа из суммы двух предыдущих, ищи пропуски и открывай новые ветви.',17:'ЛАБОРАТОРИЯ ЗНАКОВ! Научись умножать отрицательные числа, длинные цепочки и смешанные выражения.'};
+ const controls=level>=13?'Мышь — взаимодействовать с математическими механизмами. В лифте — стрелки или WASD. Esc — пауза.':level===12?'Мышь или касание — выбрать карточку с координатой и отметить точку на плоскости. Esc — пауза.':level===10?'Держи A/D или ←/→ — смещаться по узкому мосту. Пробел — прыжок через пропасти и низкие барьеры. На финише — запуск из бокса.':level===11?'WASD или стрелки — двигать чёрную дыру. E — войти в лабораторию.':level===8?'Пробел / ↑ / клик — прыгать. В портале ракеты удерживай пробел для взлёта.':level===9?'A/D — катиться, пробел — прыжок; W/↑ и S/↓ — подъём и спуск по лестницам. E — замок.':level===6?'WASD — движение, мышь — прицел, ЛКМ — стрелять, E — войти в портал после победы.':level===7?'Держи W/↑ только на зелёный свет; отпусти клавишу на красный. На воротах нажми E или большую кнопку. В заданиях перетаскивай карточки на стол, собирай варианты и изучай дерево перебора.':level===3?'Пробел / клик — подлететь вверх. В комнате: WASD — ходьба, мышь + ЛКМ — стрельба, E — сундук и портал.':level===4?'На телефоне: левый джойстик — плавное движение и направление башни, справа — ОГОНЬ. На компьютере: WASD, пробел или ЛКМ — выстрел, E — математическая станция.':level===5?'A/D или ←/→ — выбрать одну из трёх полос. Корабль летит автоматически. Пробел или ЛКМ — лазер (можно не стрелять). E — войти на станцию.':'WASD / стрелки — ходьба, мышь + ЛКМ — стрельба, E — сундуки и двери.';
  show(`<h1>⚔️ Математические подземелья</h1><h2>${chapterNames[level]}</h2>
  <p>${desc[level]}</p>${level===6?'<div class="serpent-guide"><p>🐍 <b>Три волны одного большого змея.</b> Он движется извиваясь, а его тело состоит из разрушаемых пластин.</p><p>🎯 <b>WASD</b> — уклоняться. <b>Мышь + ЛКМ</b> — прицелиться и стрелять по голове или телу. Любое попадание наносит урон.</p><p>☠️ <b>Берегись!</b> Голова бросается в рывок после красной линии-предупреждения; фиолетовые шары яда летят к тебе.</p><p>💚 Подбирай зелёное сердце, чтобы восстановить здоровье.</p><p>🔮 <b>После победы</b> появится портал. Подойди и нажми E, реши математику, получи контрольную точку и начни следующую волну.</p></div>':''}${level===7?'<div class="space-guide"><p>🟢 <b>Зелёный свет:</b> держи W, чтобы бежать. 🔴 <b>Красный:</b> отпусти W и стой.</p><p>🏁 <b>Перед каждым испытанием</b> появятся большие ворота с надписью «Математическая станция». Бег остановится; задания сами не откроются.</p><p>🚩 <b>В мастерской</b> перетаскивай предметы на стол: флаг и стойку или два цвета пробирок. Создай все разные варианты и заполни дерево перебора. Игра сама подсчитает их, когда поле будет заполнено.</p><p>💾 Если выйдешь, собранные комбинации и контрольная точка сохранятся.</p></div>':''}${level===8?'<div class="space-guide"><p>⚡ <b>Куб бежит автоматически.</b> Пробел / ↑ / клик — прыжок. Пройди четыре вида волшебных порталов: 🟣 обратная гравитация (прыжок вниз с потолка), 🚀 ракета (удерживай пробел для подъёма, отпускай для спуска), 🟡 мини-куб и 💗 ускорение.</p><p>🧩 У математических порталов движение останавливается. Сохранения после правильных заданий.</p></div>':''}${level===9?'<div class="space-guide"><p>🟠 <b>Три настоящих этажа.</b> Катайся A/D, прыгай пробелом, а по светящимся лестницам поднимайся W/↑ и спускайся S/↓. Камера следует и вправо, и вверх-вниз.</p><p>🪜 Ищи математические ворота на указанном этаже. Завалы перекрывают коридоры, поэтому придётся менять этажи, а иногда возвращаться назад. Есть секретные звёзды, враги, ящики и пружины.</p><p>🔐 У ворот — кодовый замок и математические задачи. После каждого замка контрольная точка сохраняется.</p></div>':''}${level===10?'<div class="space-guide"><p>🏃 <b>Бежишь сам по узкому мосту над бездной.</b> Удерживай A/D, чтобы плавно смещаться влево и вправо. <b>Пробел — прыжок</b> через разрывы моста, ямы и низкие барьеры. Высокие пилы нужно обходить! За краем моста можно упасть. Скорость постепенно увеличивается. Два математических пит-стопа сохраняют прогресс, а в конце — катапульта с боксами.</p></div>':''}${level===11?'<div class="space-guide"><p>🕳️ <b>Ты чёрная дыра!</b> Маленькие предметы засасываются, когда ты подойдёшь к ним. Чем больше поглотишь, тем крупнее станешь. ⛔ Большие соперники опасны, меньших можно засосать. ✨ Два сияющих здания содержат короткие математические испытания. Ищи финальный портал, когда вырастешь!</p></div>':''}${level>=13?'<div class="space-guide"><p>🎮 <b>Пять интерактивных станций:</b> сначала короткая теория с визуальными примерами, затем задачи, которые нужно решать действиями на экране. Ошибки уменьшают здоровье, а контрольные точки сохраняют пройденные станции.</p><p>💾 Задачи и положения меняются при повторном прохождении. Esc — пауза, в меню можно переиграть главу.</p></div>':''}${level===12?'<div class="space-guide"><p>📐 <b>Сначала теория:</b> X — вправо или влево, Y — вверх или вниз. Первое число в паре — X, второе — Y. Затем отмечай точки, рисуй котика и собирай схемы настоящих созвездий.</p><p>🟢 Верная точка подсветится зелёным и соединится с соседними. 🔴 Неверная — красным; можно исправить. После каждого чертежа сохраняется контрольная точка.</p></div>':''}${level===5?'<div class="space-guide"><p>🟦 <b>Три коридора — это три полосы движения.</b> Слева летит твой корабль, справа приближаются опасности.</p><p>⬅️➡️ <b>A/D</b> — переход между полосами. Корабль летит сам: газ нажимать не нужно.</p><p>🔫 <b>Пробел</b> — лазер: уничтожает слизней и астероиды, но стрелять необязательно.</p><p>🎯 <b>Цель</b> — долететь до станции. Первые 8 секунд без препятствий, а первая станция только через ~27 секунд.</p><p>🏛️ На станции полёт остановится. Нажми E или большую кнопку, чтобы решать задачи.</p></div>':''}<p>🎮 <b>${controls}</b> Esc — пауза и выбор главы.</p>
  <p>${level>=13?'❤️ Ошибки в математических механизмах уменьшают здоровье. После гибели возвращаешься к последней математической станции.':'❤️ Слизни и препятствия наносят урон. После гибели герой появляется у последней открытой контрольной точки.'}</p>
@@ -2674,7 +2752,7 @@ mcTap('#mcJump',down=>{if(down)mcDispatch('Space',true);else mcDispatch('Space',
 mcTap('#mcInteract',down=>{if(down)mcDispatch('KeyE',true);else mcDispatch('KeyE',false)});
 mcTap('#mcFire',down=>{if(down){squidAudioUnlock();mouse.down=true;if(isMobileCombat())mobileApplyAim();else{mouse.x=W*.75;mouse.y=H*.5}if(level===3&&skyMode==='flight')skyFlapQueued=true;if(level===5)spaceShotQueued=true;if(level===8)dashJumpQueued=true;if(level===9)bounceJumpQueued=true;if(level===10&&runnerMode==='run')runnerJumpQueued=true;}else mouse.down=false});
 document.querySelector('#mcPause').addEventListener('click',e=>{e.preventDefault();mcRelease();if(pauseMenuOpen)closePause();else openPause()});
-function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11;document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?'flight':level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
+function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11;document.body.classList.toggle('tank-game',level===4&&!paused&&!pauseMenuOpen);document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?'flight':level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
  const jump=document.querySelector('#mcJump'),fire=document.querySelector('#mcFire'),act=document.querySelector('#mcInteract');
  jump.hidden=!['flight','runner','platform'].includes(mode);fire.hidden=['runner','coord'].includes(mode);act.hidden=['flight','runner','space'].includes(mode);
  jump.textContent=mode==='flight'?'🪽':'⤒';fire.textContent=mode==='space'?'⚡':'🎯';
@@ -3198,7 +3276,7 @@ function update(dt){
   if(level===3){updateSky(dt);hud();return}
   if(level===5){updateSpace(dt);hud();return}
   if(level===8){updateDash(dt);hud();return}if(level===9){updateBounce(dt);hud();return}if(level===10){updateRunner(dt);hud();return}if(level===11){updateBlackhole(dt);hud();return}if(level===12){hud();return}if(level>=13){hud();return}if(level>=6){updateBonus(dt);hud();return}
-  if(level===4){updateCar(dt);updateTankNavigation(dt);roadReinforcements(dt)}else{
+  if(level===4){tankUpdate(dt);return}else{
   let dx=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),dy=Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
   let m=Math.hypot(dx,dy)||1;move(player,dx/m*(slowTimer>0?120:220)*dt,dy/m*(slowTimer>0?120:220)*dt,player.r);
   activateCheckpoint();
@@ -3263,7 +3341,7 @@ function update(dt){
   particles=particles.filter(p=>p.life>0);
 }
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}function circle(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}function text(t,x,y,size=18,color='white'){ctx.fillStyle=color;ctx.font=`900 ${size}px system-ui`;ctx.textAlign='center';ctx.fillText(t,x,y)}
-function draw(){if(level===8){drawDash();return}if(level===9){drawBounce();return}if(level===10){drawRunner();return}if(level===11){drawBlackhole();return}if(level===12){drawCoordBackdrop();return}if(level>=13){drawCoordBackdrop();return}if(level>=6){drawBonus();return}if(level===3){drawSky();return}if(level===5){drawSpace();return}rect(0,0,W,H,'#101629');ctx.save();ctx.translate(-camera.x,-camera.y);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let px=x*TILE,py=y*TILE,blocked=walls.has(key(x,y));rect(px,py,TILE,TILE,blocked?(level===2?'#557eac':level===4?'#47556d':'#344c65'):(level===2?((x+y)%2?'#9ccfe1':'#adddef'):level===4?'#414d62':((x+y)%2?'#273a35':'#2b4039')));rect(px+3,py+3,TILE-6,blocked?7:2,blocked?(level===2?'#c0e5ff':level===4?'#7888a0':'#587997'):(level===2?'#d5f2fa':level===4?'#657288':'#344e43'));if(blocked){rect(px+8,py+18,47,3,level===2?'#426d9b':'#25384f');rect(px+30,py+38,4,23,'#25384f')}else if((x*17+y*11)%13===0){circle(px+18,py+38,3,level===2?'#f7ffff':'#62765b');circle(px+25,py+41,2,level===2?'#ebf8ff':'#62765b')}}
+function draw(){if(level===4){tankDraw();return}if(level===8){drawDash();return}if(level===9){drawBounce();return}if(level===10){drawRunner();return}if(level===11){drawBlackhole();return}if(level===12){drawCoordBackdrop();return}if(level>=13){drawCoordBackdrop();return}if(level>=6){drawBonus();return}if(level===3){drawSky();return}if(level===5){drawSpace();return}rect(0,0,W,H,'#101629');ctx.save();ctx.translate(-camera.x,-camera.y);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let px=x*TILE,py=y*TILE,blocked=walls.has(key(x,y));rect(px,py,TILE,TILE,blocked?(level===2?'#557eac':level===4?'#47556d':'#344c65'):(level===2?((x+y)%2?'#9ccfe1':'#adddef'):level===4?'#414d62':((x+y)%2?'#273a35':'#2b4039')));rect(px+3,py+3,TILE-6,blocked?7:2,blocked?(level===2?'#c0e5ff':level===4?'#7888a0':'#587997'):(level===2?'#d5f2fa':level===4?'#657288':'#344e43'));if(blocked){rect(px+8,py+18,47,3,level===2?'#426d9b':'#25384f');rect(px+30,py+38,4,23,'#25384f')}else if((x*17+y*11)%13===0){circle(px+18,py+38,3,level===2?'#f7ffff':'#62765b');circle(px+25,py+41,2,level===2?'#ebf8ff':'#62765b')}}
 if(level===4){
   // Bright asphalt stripes identify usable streets and crossings.
   for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
@@ -3320,6 +3398,194 @@ if(dead){rect(0,0,W,H,'#070b17c9');text('💀 ГЕРОЙ ПОГИБ',W/2,H/2-36,
 if(!paused&&!dead){let obj=nearest(),tip=document.querySelector('#tip');tip.textContent=obj?(obj.kind==='portal'?'Нажми E — активировать портал':obj.kind==='door'?'Нажми E — решить задания для ворот':'Нажми E — '+(level===4?'математическая станция':'открыть математический сундук')):(level===4?'🛡️ W/S — газ/назад · A/D — корпус · Мышь — башня · ЛКМ — стрелять · E — задача · Esc — пауза':'WASD — идти · ЛКМ — стрелять · E — взаимодействовать · Esc — пауза · 🔮 сохранение')}
 }
 document.querySelector('#squidActionButton').onclick=()=>{if(level===7&&!paused&&!dead)bonusInteract()};
-window.__gameDebug=()=>({academyStage:level>=13?acStageIndex():null,academyTask:level>=13?acTaskIndex():null,academyWork:level>=13?{...acWork()}:null,academyTasks:level>=13?academyStages.map(x=>x.length):null,coordStage:level===12?coordViewStage:null,coordPlaced:level===12?[...progress.placed]:null,coordCelebrating:level===12?coordCelebrating:null,coordBlueprints:level===12?coordBlueprints.map(x=>x.points):null,runnerX:level===10?runnerX:null,runnerMode:level===10?runnerMode:null,runnerSide:level===10?runnerSide:null,runnerJumpHeight:level===10?runnerJumpHeight:null,runnerSpeed:level===10?runnerSpeedAt(runnerX):null,runnerNextHazards:level===10?runnerEvents.filter(e=>e.x>=runnerX&&e.x<runnerX+600).slice(0,8).map(e=>({x:e.x,lane:e.lane,kind:e.kind})):null,runnerPoints:level===10?progress.points:null,holeMass:level===11?holeMass:null,holePos:level===11?{x:holeX,y:holeY}:null,holeMode:level===11?holeMode:null,holeEaten:level===11?progress.eaten.length:null,dashForm:level===8?dashForm:null,dashPortalIndex:level===8?dashPortalIndex:null,bounceY:level===9?bounceY:null,bounceClimbing:level===9?bounceClimbing:null,squidMode:level===7?bonusMode:null,squidDistance:level===7?bonusDistance:null,squidSignal:level===7?bonusSignal:null,squidQuizSteps:level===7?{...progress.quizSteps}:null,serpentMode:level===6?bonusMode:null,serpentHP:level===6?serpentHP():null,serpentSegments:level===6&&serpent?serpent.segments.length:0,serpentHead:level===6&&serpent?{x:serpent.x,y:serpent.y}:null,serpentHero:level===6?serpentHero():null,serpentPortal:level===6?serpentPortal:null,serpentShots:level===6?serpentShots.length:0,serpentVenom:level===6?serpentVenom.length:0,spaceSpeed:SPACE_SPEED,spaceNextStation:state.space.chests.length<4?spaceStations[state.space.chests.length]:spaceFinish,spaceQuizSteps:{...state.space.quizSteps},dashMode:level===8?dashMode:null,dashX:level===8?dashX:null,bounceMode:level===9?bounceMode:null,bounceX:level===9?bounceX:null,arcadeQuizSteps:level>=8?{...progress.quizSteps}:null,roadEnemyPositions:level===4?enemies.map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,elite:e.elite,shot:e.shot})):[],roadWaveTimer,spaceMode,spaceDistance,spaceLane,spaceStage,spaceObstacles:spaceObstacles.filter(o=>!o.dead).length,spaceChests:[...state.space.chests],skyMode,skyDistance,skyY,carSpeed,carAngle,skyCleared:[...state.sky.cleared],roadChests:[...state.road.chests],x:player.x,y:player.y,hp:player.hp,dead,deathTimer,checkpoint:progress.checkpoint,level,slowTimer,door:progress.door,chests:[...progress.chests],paused,keys:{...keys},camera:{...camera},enemyCount:enemies.length,eliteCount:enemies.filter(e=>e.elite).length,enemyBullets:enemyBullets.length,kills:progress.kills});function loop(now){let dt=Math.min((now-last)/1000,.035);last=now;if(!paused)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);if(level===12){document.body.classList.add('coord-mode');coordWorld.style.display='flex';coordRender()}if(level>=13){document.body.classList.add('academy-mode');academyWorld.style.display='block';academyRender()}if(recoveredRoadVictory&&level===4)win();else intro();
+// Chapter 4: two-camp tactical arena. Other chapters are unchanged.
+const tankCanvasControls=document.createElement('div');tankCanvasControls.id='tankControls';tankCanvasControls.innerHTML=`<div class="tank-stick" id="tankStick"><div class="tank-stick-ring"></div><div class="tank-stick-knob" id="tankKnob"></div><span>ДВИЖЕНИЕ</span></div><div class="tank-right"><button id="tankShoot" aria-label="Стрелять">🔥<small>ОГОНЬ</small></button><button id="tankAction" aria-label="Математическая станция" hidden>🧩 ЗАДАЧА</button></div><div id="tankTutorial">🛡️ Ты в своём лагере. Подвигай джойстик и постреляй по мишеням. Враги пока ждут.</div>`;
+document.body.appendChild(tankCanvasControls);
+const tankStick=document.querySelector('#tankStick'),tankKnob=document.querySelector('#tankKnob');
+let tankJoy={x:0,y:0},tankJoyPointer=null,tankFire=false,tankAim=0,tankMoveHeading=0,tankIntroClock=0,tankBattleStarted=false,tankTargetHits=0,tankShotCooldown=0,tankHeroShells=[],tankFoeShells=[],tankSparks=[],tankEnemyList=[],tankArenaWalls=[],tankWallsDamage=new Map(),tankCampReady=false,tankMessage='',tankMessageClock=0,tankKillCount=0,tankTargetsMask=0;
+const tankClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const tankAngleDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const tankWall=(x,y,w,h,type='concrete',hp=999)=>({x:x*TILE,y:y*TILE,w:w*TILE,h:h*TILE,type,hp,maxHp:hp});
+function tankBuildArena(){
+ tankArenaWalls=[
+  tankWall(0,0,24,.48),tankWall(0,15.52,24,.48),tankWall(0,0,.45,16),tankWall(23.55,0,.45,16),
+  // Friendly left camp: bunker walls with a clear east exit and safe training yard.
+  tankWall(1.3,3.0,4.7,.5),tankWall(1.3,12.4,4.7,.5),tankWall(5.7,3,.5,3.6),tankWall(5.7,10,.5,2.9),
+  tankWall(3.3,5.6,1.2,.45),tankWall(3.3,9.7,1.2,.45),
+  // Middle cover: alternating gaps, allowing flanking routes.
+  tankWall(8.4,2.4,.6,3.1),tankWall(8.4,10.7,.6,2.8),tankWall(11.3,6.5,1.2,.48,'wood',5),
+  tankWall(11.3,9.2,1.2,.48,'wood',5),tankWall(13.9,3.1,.55,3.1),tankWall(13.9,10.3,.55,3.1),
+  // Enemy right camp: side cover, protected firing nests, but a central entrance.
+  tankWall(18.1,2.8,4.4,.5),tankWall(18.1,12.5,4.4,.5),tankWall(18.0,2.8,.5,3.5),tankWall(18.0,9.8,.5,3.2),
+  tankWall(19.4,6.1,1.3,.42,'wood',5),tankWall(19.4,9.4,1.3,.42,'wood',5),
+  tankWall(16,7.2,.45,1.4,'wood',4),tankWall(10,7.4,.45,1.3,'wood',4)
+ ];
+ tankEnemyList=[
+  {x:20.8*TILE,y:7.5*TILE,role:'defender',hp:4,maxHp:4,angle:Math.PI,aim:Math.PI,cooldown:2.4,coverX:19.3*TILE,coverY:7.1*TILE,phase:0},
+  {x:21.1*TILE,y:10.8*TILE,role:'defender',hp:4,maxHp:4,angle:Math.PI,aim:Math.PI,cooldown:3.1,coverX:19.2*TILE,coverY:10.3*TILE,phase:2},
+  {x:19.8*TILE,y:8.3*TILE,role:'assault',hp:4,maxHp:4,angle:Math.PI,aim:Math.PI,cooldown:3.4,phase:1},
+  {x:21.1*TILE,y:4.6*TILE,role:'scout',hp:3,maxHp:3,angle:Math.PI,aim:Math.PI,cooldown:4.4,phase:3},
+  {x:21.5*TILE,y:8.5*TILE,role:'assault',hp:4,maxHp:4,angle:Math.PI,aim:Math.PI,cooldown:5.4,phase:4}
+ ];
+ tankIntroClock=0;tankBattleStarted=false;tankTargetHits=0;tankShotCooldown=0;tankHeroShells=[];tankFoeShells=[];tankSparks=[];tankKillCount=0,tankTargetsMask=0;
+ tankMoveHeading=0;tankAim=0;carAngle=0;carSpeed=0;player.x=3*TILE;player.y=8*TILE;player.hp=100;player.inv=2;
+ checkpoints[0]={x:3*TILE,y:8*TILE,id:0,name:'Наш лагерь'};
+ checkpoints[1]={x:7.4*TILE,y:4.5*TILE,id:1,name:'Северная станция'};
+ checkpoints[2]={x:15.5*TILE,y:8*TILE,id:2,name:'Центральная станция'};
+ checkpoints[3]={x:7.4*TILE,y:11.6*TILE,id:3,name:'Южная станция'};
+ chests[0]={x:7.4*TILE,y:4.5*TILE,id:0,type:'road'};
+ chests[1]={x:15.5*TILE,y:8*TILE,id:1,type:'road'};
+ chests[2]={x:7.4*TILE,y:11.6*TILE,id:2,type:'road'};
+ gate={x:21.6*TILE,y:8*TILE};portal={x:22.2*TILE,y:8*TILE};
+ tankCampReady=true;
+}
+function tankHitWall(x,y,r=0){return tankArenaWalls.find(w=>w.hp>0&&x+r>w.x&&x-r<w.x+w.w&&y+r>w.y&&y-r<w.y+w.h)}
+function tankMoveObject(obj,dx,dy,r=19){if(!tankHitWall(obj.x+dx,obj.y,r))obj.x+=dx;if(!tankHitWall(obj.x,obj.y+dy,r))obj.y+=dy}
+function tankLineClear(a,b){let d=Math.hypot(a.x-b.x,a.y-b.y);for(let s=16;s<d;s+=13){let t=s/d;if(tankHitWall(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,3))return false}return true}
+function tankPopup(s){tankMessage=s;tankMessageClock=3;toast(s)}
+function tankStickReset(){tankJoy={x:0,y:0};tankKnob.style.transform='translate(-50%,-50%)';tankJoyPointer=null}
+function tankStickRead(e){let b=tankStick.getBoundingClientRect(),x=e.clientX-(b.left+b.width/2),y=e.clientY-(b.top+b.height/2),max=b.width*.31,m=Math.hypot(x,y),scale=m>max?max/m:1;tankJoy.x=x*scale/max;tankJoy.y=y*scale/max;tankKnob.style.transform=`translate(calc(-50% + ${tankJoy.x*max}px),calc(-50% + ${tankJoy.y*max}px))`}
+tankStick.addEventListener('pointerdown',e=>{e.preventDefault();tankJoyPointer=e.pointerId;tankStick.setPointerCapture(e.pointerId);tankStickRead(e)});
+tankStick.addEventListener('pointermove',e=>{if(e.pointerId===tankJoyPointer)tankStickRead(e)});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])tankStick.addEventListener(type,e=>{if(e.pointerId===tankJoyPointer)tankStickReset()});
+const tankShootButton=document.querySelector('#tankShoot');tankShootButton.addEventListener('pointerdown',e=>{e.preventDefault();tankShootButton.setPointerCapture(e.pointerId);tankFire=true;tankShootButton.classList.add('pressed')});for(const type of ['pointerup','pointercancel','lostpointercapture'])tankShootButton.addEventListener(type,()=>{tankFire=false;tankShootButton.classList.remove('pressed')});
+document.querySelector('#tankAction').addEventListener('click',()=>{if(level===4&&!paused)interact()});
+addEventListener('blur',()=>{tankStickReset();tankFire=false});
+function tankDamageWall(w){if(w.type!=='wood')return;w.hp--;if(w.hp<=0){for(let i=0;i<13;i++)tankSparks.push({x:w.x+w.w/2,y:w.y+w.h/2,vx:(Math.random()-.5)*180,vy:(Math.random()-.5)*180,life:.6,color:'#eebd73'});tankPopup('💥 Деревянное укрытие разрушено!')}}
+function tankUpdate(dt){
+ time+=dt;player.inv=Math.max(0,player.inv-dt);damageFlash=Math.max(0,damageFlash-dt);tankMessageClock=Math.max(0,tankMessageClock-dt);
+ if(dead){deathTimer-=dt;if(deathTimer<=0){dead=false;player.hp=100;player.inv=3;player.x=3*TILE;player.y=8*TILE;tankFoeShells=[];tankStickReset()}hud();return}
+ if(!tankCampReady)tankBuildArena();
+ const keyX=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
+ const keyY=Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
+ let vx=tankJoy.x||keyX,vy=tankJoy.y||keyY,mag=Math.min(1,Math.hypot(vx,vy));
+ if(mag>.1){let target=Math.atan2(vy,vx);tankMoveHeading+=tankClamp(tankAngleDiff(tankMoveHeading,target),-dt*5.5,dt*5.5);tankAim=tankMoveHeading;let speed=185*mag;tankMoveObject(player,Math.cos(tankMoveHeading)*speed*dt,Math.sin(tankMoveHeading)*speed*dt,19);carSpeed=speed;carAngle=tankMoveHeading}else carSpeed=0;
+ if(!isTouchDevice){const mouseA=Math.atan2(mouse.y+camera.y-player.y,mouse.x+camera.x-player.x);if(mouse.down&&Math.abs(mouseA)<100)tankAim=mouseA}
+ // During training, no enemy is allowed to attack or enter the friendly camp.
+ tankIntroClock+=dt;
+ if(!tankBattleStarted&&(tankTargetHits>=2||tankIntroClock>27)){
+   tankBattleStarted=true;tankPopup('🚨 Вражеский лагерь начал атаку! Прячься за стенами.');
+ }
+ tankShotCooldown-=dt;
+ if((tankFire||mouse.down||keys.Space)&&tankShotCooldown<=0){
+  tankShotCooldown=.42;let a=tankAim;
+  tankHeroShells.push({x:player.x+Math.cos(a)*29,y:player.y+Math.sin(a)*29,vx:Math.cos(a)*440,vy:Math.sin(a)*440,life:2.5});
+  for(let i=0;i<4;i++)tankSparks.push({x:player.x+Math.cos(a)*34,y:player.y+Math.sin(a)*34,vx:Math.cos(a)*65+(Math.random()-.5)*100,vy:Math.sin(a)*65+(Math.random()-.5)*100,life:.22,color:'#ffd68a'});
+ }
+ const targets=[{x:4.4*TILE,y:6.8*TILE},{x:4.4*TILE,y:9.1*TILE}];
+ for(const b of tankHeroShells){
+  let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/9));
+  for(let j=0;j<steps&&b.life>0;j++){
+   b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
+   const wall=tankHitWall(b.x,b.y,5);if(wall){tankDamageWall(wall);b.life=0;break}
+   if(!tankBattleStarted){for(const t of targets){if(!(tankTargetsMask&(1<<targets.indexOf(t)))&&Math.hypot(b.x-t.x,b.y-t.y)<24){b.life=0;tankTargetsMask|=(1<<targets.indexOf(t));tankTargetHits++;tankPopup(`🎯 Мишень ${tankTargetHits}/2!`);break}}}
+   for(const e of tankEnemyList){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<25){e.hp--;b.life=0;if(e.hp<=0){tankKillCount++;reward(25,'🛡️ Вражеский танк уничтожен!')}break}}
+  }b.life-=dt;
+ }
+ // Training targets persist across frames using a stable hit counter.
+ tankHeroShells=tankHeroShells.filter(b=>b.life>0);
+ if(tankBattleStarted){
+  for(const e of tankEnemyList){if(e.hp<=0)continue;e.phase+=dt;e.cooldown-=dt;
+   let d=Math.hypot(player.x-e.x,player.y-e.y),seen=d<510&&tankLineClear(e,player);
+   let tx=e.x,ty=e.y;
+   if(e.role==='defender'){
+    // Defenders peek from their own fortifications and retreat when approached.
+    const peek=(Math.sin(e.phase*.75)>-.3);tx=peek?e.coverX:e.coverX+TILE*.75;ty=e.coverY;
+   }else if(e.role==='scout'){
+    tx=player.x+Math.cos(e.phase*.42)*125;ty=player.y-125;
+   }else{
+    if(d>215){tx=player.x;ty=player.y}else if(seen&&d<155){tx=e.x+(e.x-player.x)*.6;ty=e.y+(e.y-player.y)*.6}
+    else{tx=e.x;ty=e.y}
+   }
+   if(e.role!=='defender'&&tx<7*TILE)tx=7*TILE;
+   const ang=Math.atan2(ty-e.y,tx-e.x);e.angle+=tankClamp(tankAngleDiff(e.angle,ang),-dt*3.5,dt*3.5);
+   const step=(e.role==='scout'?110:e.role==='assault'?83:62)*dt;
+   if(Math.hypot(tx-e.x,ty-e.y)>17){
+    let dx=Math.cos(e.angle)*step,dy=Math.sin(e.angle)*step;
+    // Simple local detours: try turning around cover rather than driving through it.
+    if(tankHitWall(e.x+dx,e.y+dy,21)){
+      let left=e.angle+Math.PI/2,right=e.angle-Math.PI/2;
+      const vl=!tankHitWall(e.x+Math.cos(left)*step*3,e.y+Math.sin(left)*step*3,21);
+      const vr=!tankHitWall(e.x+Math.cos(right)*step*3,e.y+Math.sin(right)*step*3,21);
+      e.angle+=vl?dt*3.8:vr?-dt*3.8:dt*2;
+    }else tankMoveObject(e,dx,dy,21);
+   }
+   const targetAim=Math.atan2(player.y-e.y,player.x-e.x);e.aim+=tankClamp(tankAngleDiff(e.aim,targetAim),-dt*2.8,dt*2.8);
+   // A shot is only fired if the line of sight is genuinely unobstructed.
+   if(seen&&d>80&&e.cooldown<=0&&Math.abs(tankAngleDiff(e.aim,targetAim))<.15){
+    tankFoeShells.push({x:e.x+Math.cos(e.aim)*30,y:e.y+Math.sin(e.aim)*30,vx:Math.cos(e.aim)*275,vy:Math.sin(e.aim)*275,life:2.6,damage:e.role==='scout'?8:12});
+    e.cooldown=e.role==='defender'?2.9:2.35;
+   }
+  }
+ }
+ for(const b of tankFoeShells){let steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/8));for(let j=0;j<steps&&b.life>0;j++){
+   b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
+   let wall=tankHitWall(b.x,b.y,5);if(wall){tankDamageWall(wall);b.life=0;break}
+   if(Math.hypot(b.x-player.x,b.y-player.y)<23){b.life=0;if(player.inv<=0){hurtPlayer(b.damage);damageFlash=.3}break}
+  }b.life-=dt}
+ tankFoeShells=tankFoeShells.filter(b=>b.life>0);
+ for(const p of tankSparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}tankSparks=tankSparks.filter(p=>p.life>0);
+ camera.x=tankClamp(player.x-W*.40,0,Math.max(0,MW*TILE-W));camera.y=tankClamp(player.y-H*.50,0,Math.max(0,MH*TILE-H));
+ if(W>MW*TILE)camera.x=(MW*TILE-W)/2;if(H>MH*TILE)camera.y=(MH*TILE-H)/2;
+ // Math stations remain part of the original chapter and retain their saved progress.
+ const near=nearest();const action=document.querySelector('#tankAction');action.hidden=!(near&&tankBattleStarted);if(near)action.textContent=near.kind==='chest'?'🧩 ЗАДАЧА':near.kind==='door'?'🔐 ВОРОТА':'🏁 ФИНИШ';
+ if(tankBattleStarted&&tankEnemyList.every(e=>e.hp<=0)&&progress.chests.length===3&&!progress.door){tankPopup('🏆 Лагерь противника обезврежен! Реши задачу у ворот.');}
+ hud();document.querySelector('#tankCount').textContent=tankEnemyList.filter(e=>e.hp>0).length;
+}
+function tankRounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function tankDrawVehicle(x,y,heading,aim,friendly,health=1){
+ ctx.save();ctx.translate(x,y);ctx.rotate(heading);
+ ctx.fillStyle='#0b1c28';ctx.fillRect(-26,-23,52,11);ctx.fillRect(-26,12,52,11);
+ tankRounded(-23,-18,46,36,8,friendly?'#2b89b7':'#a53f46',friendly?'#87e9ff':'#ff9994');
+ ctx.fillStyle=friendly?'#b3f5ff':'#ffc0ae';ctx.fillRect(-14,-12,28,24);
+ ctx.restore();ctx.save();ctx.translate(x,y);ctx.rotate(aim);tankRounded(4,-6,37,12,4,friendly?'#13394c':'#482a30');circle(0,0,13,friendly?'#6dd7ff':'#ff9d8c');ctx.restore();
+ if(health<1){rect(x-22,y-35,44,5,'#7a2631');rect(x-22,y-35,44*Math.max(0,health),5,friendly?'#65f1a0':'#ffd177')}
+}
+function tankDraw(){
+ rect(0,0,W,H,'#091421');ctx.save();ctx.translate(-camera.x,-camera.y);
+ const worldW=MW*TILE,worldH=MH*TILE;
+ rect(0,0,worldW,worldH,'#263d41');
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  rect(x*TILE,y*TILE,TILE,TILE,(x+y)%2?'#294349':'#2c484e');
+  if((x*7+y*11)%9===0){circle(x*TILE+15,y*TILE+19,3,'#40615b');circle(x*TILE+20,y*TILE+27,2,'#5a7770')}
+ }
+ rect(TILE*.5,TILE*.5,TILE*5.9,TILE*15,'#267e9a22');rect(TILE*17.8,TILE*.5,TILE*5.6,TILE*15,'#ae444022');
+ for(let i=0;i<12;i++){rect(i*2*TILE,8*TILE-2,TILE,4,'#b8bba744')}
+ // Camp emblems, signs and route markings.
+ tankRounded(1.05*TILE,1.1*TILE,4.6*TILE,1.05*TILE,15,'#123d5c','#77d7f2');
+ text('🛡️ НАШ ЛАГЕРЬ',3.35*TILE,1.76*TILE,24,'#e3f9ff');
+ tankRounded(18.3*TILE,1.1*TILE,4.4*TILE,1.05*TILE,15,'#632a32','#ff9e98');
+ text('⚔️ ВРАГИ',20.5*TILE,1.76*TILE,24,'#fff2ee');
+ // Gate and training targets.
+ for(const [i,ty] of [6.8,9.1].entries()){
+  const x=4.4*TILE,y=ty*TILE,hit=!!(tankTargetsMask&(1<<i));
+  circle(x,y,24,hit?'#2c7e67':'#f6d878');circle(x,y,17,hit?'#55c6a1':'#d4564b');circle(x,y,8,'#f9f7df');
+  text(hit?'✓':'🎯',x,y+7,20,hit?'#12513e':'#84252d');
+ }
+ for(const w of tankArenaWalls){if(w.hp<=0)continue;
+  ctx.fillStyle='#0d1926aa';ctx.fillRect(w.x+5,w.y+7,w.w,w.h);
+  tankRounded(w.x,w.y,w.w,w.h,5,w.type==='wood'?'#916640':'#657783',w.type==='wood'?'#e1b779':'#a3bac6');
+  if(w.type==='wood'){for(let s=14;s<w.w;s+=25)rect(w.x+s,w.y+3,3,w.h-6,'#65462c')}
+  else{rect(w.x+6,w.y+6,Math.max(0,w.w-12),4,'#c0d0d4aa')}
+ }
+ // Existing chapter math stations stay interactive.
+ for(const c of chests){const opened=progress.chests.includes(c.id);circle(c.x,c.y,31,opened?'#2c705f':'#0c5c7a');circle(c.x,c.y,23,opened?'#4fbf8d':'#6ce0ff');text(opened?'✓':'🧩',c.x,c.y+9,25);text('СТАНЦИЯ '+(c.id+1),c.x,c.y-42,13,'#f0fcff')}
+ circle(gate.x,gate.y,30,progress.door?'#34aa7a':'#e6b34f');text(progress.door?'✓':'🔒',gate.x,gate.y+9,26);text('ВОРОТА',gate.x,gate.y-40,15);
+ circle(portal.x,portal.y,23,'#8e65ca');text('★',portal.x,portal.y+8,24);
+ for(const e of tankEnemyList){if(e.hp>0){tankDrawVehicle(e.x,e.y,e.angle,e.aim,false,e.hp/e.maxHp);text(e.role==='defender'?'🛡':e.role==='scout'?'⚡':'⚔',e.x,e.y-42,17)}}
+ for(const b of tankHeroShells){circle(b.x,b.y,8,'#ffbd55');circle(b.x,b.y,4,'#fff6d5')}
+ for(const b of tankFoeShells){circle(b.x,b.y,8,'#ff756b');circle(b.x,b.y,4,'#ffe4d7')}
+ for(const p of tankSparks)circle(p.x,p.y,Math.max(1,p.life*6),p.color);
+ tankDrawVehicle(player.x,player.y,tankMoveHeading,tankAim,true,player.hp/100);
+ ctx.restore();
+ ctx.fillStyle='#081725bd';ctx.fillRect(0,Math.max(0,H-140),W,Math.min(75,H*.1));
+ text(tankBattleStarted?'⚔️ Противников осталось: '+tankEnemyList.filter(e=>e.hp>0).length:'🛡️ ТРЕНИРОВКА · Мишени '+tankTargetHits+'/2',W/2,Math.max(24,H-108),Math.min(19,Math.max(13,W/24)),'#e5faff');
+ if(!tankBattleStarted)text('Освой движение и стрельбу. Атака начнётся позже.',W/2,Math.max(47,H-83),Math.min(14,Math.max(10,W/34)),'#ffe6b2');
+ if(dead){rect(0,0,W,H,'#091526c9');text('💥 Танк подбит!',W/2,H/2-20,Math.min(33,W/11));text('Возвращаемся в свой лагерь…',W/2,H/2+23,Math.min(19,W/20))}
+ if(damageFlash>0){ctx.fillStyle=`rgba(250,50,50,${damageFlash*.35})`;ctx.fillRect(0,0,W,H)}
+ document.querySelector('#tip').textContent=tankBattleStarted?'🛡️ Прячься за стенами · 🔥 Огонь · 🧩 станции · ☰ меню':'🕹️ Джойстик — плавное движение · 🔥 Огонь по мишеням';
+}
+
+window.__gameDebug=()=>({academyStage:level>=13?acStageIndex():null,academyTask:level>=13?acTaskIndex():null,academyWork:level>=13?{...acWork()}:null,academyTasks:level>=13?academyStages.map(x=>x.length):null,coordStage:level===12?coordViewStage:null,coordPlaced:level===12?[...progress.placed]:null,coordCelebrating:level===12?coordCelebrating:null,coordBlueprints:level===12?coordBlueprints.map(x=>x.points):null,runnerX:level===10?runnerX:null,runnerMode:level===10?runnerMode:null,runnerSide:level===10?runnerSide:null,runnerJumpHeight:level===10?runnerJumpHeight:null,runnerSpeed:level===10?runnerSpeedAt(runnerX):null,runnerNextHazards:level===10?runnerEvents.filter(e=>e.x>=runnerX&&e.x<runnerX+600).slice(0,8).map(e=>({x:e.x,lane:e.lane,kind:e.kind})):null,runnerPoints:level===10?progress.points:null,holeMass:level===11?holeMass:null,holePos:level===11?{x:holeX,y:holeY}:null,holeMode:level===11?holeMode:null,holeEaten:level===11?progress.eaten.length:null,dashForm:level===8?dashForm:null,dashPortalIndex:level===8?dashPortalIndex:null,bounceY:level===9?bounceY:null,bounceClimbing:level===9?bounceClimbing:null,squidMode:level===7?bonusMode:null,squidDistance:level===7?bonusDistance:null,squidSignal:level===7?bonusSignal:null,squidQuizSteps:level===7?{...progress.quizSteps}:null,serpentMode:level===6?bonusMode:null,serpentHP:level===6?serpentHP():null,serpentSegments:level===6&&serpent?serpent.segments.length:0,serpentHead:level===6&&serpent?{x:serpent.x,y:serpent.y}:null,serpentHero:level===6?serpentHero():null,serpentPortal:level===6?serpentPortal:null,serpentShots:level===6?serpentShots.length:0,serpentVenom:level===6?serpentVenom.length:0,spaceSpeed:SPACE_SPEED,spaceNextStation:state.space.chests.length<4?spaceStations[state.space.chests.length]:spaceFinish,spaceQuizSteps:{...state.space.quizSteps},dashMode:level===8?dashMode:null,dashX:level===8?dashX:null,bounceMode:level===9?bounceMode:null,bounceX:level===9?bounceX:null,arcadeQuizSteps:level>=8?{...progress.quizSteps}:null,roadEnemyPositions:level===4?enemies.map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,elite:e.elite,shot:e.shot})):[],roadWaveTimer,spaceMode,spaceDistance,spaceLane,spaceStage,spaceObstacles:spaceObstacles.filter(o=>!o.dead).length,spaceChests:[...state.space.chests],skyMode,skyDistance,skyY,carSpeed,carAngle,skyCleared:[...state.sky.cleared],roadChests:[...state.road.chests],x:player.x,y:player.y,hp:player.hp,dead,deathTimer,checkpoint:progress.checkpoint,level,slowTimer,door:progress.door,chests:[...progress.chests],paused,keys:{...keys},camera:{...camera},enemyCount:enemies.length,eliteCount:enemies.filter(e=>e.elite).length,enemyBullets:enemyBullets.length,kills:progress.kills});function loop(now){let dt=Math.min((now-last)/1000,.035);last=now;if(!paused)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);if(level===12){document.body.classList.add('coord-mode');coordWorld.style.display='flex';coordRender()}if(level>=13){document.body.classList.add('academy-mode');academyWorld.style.display='block';academyRender()}if(level===4)tankBuildArena();if(recoveredRoadVictory&&level===4)win();else intro();
 })();
-</script></body></html>
+</script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script></body></html>
