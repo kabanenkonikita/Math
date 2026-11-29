@@ -694,7 +694,7 @@ const skyObstacles=[
   {x:2770,g:.47},{x:3010,g:.62},{x:3290,g:.45},
   {x:4020,g:.56},{x:4280,g:.39},{x:4550,g:.55}
 ];
-let skyDistance=skyCheckpoints[progress.checkpoint]||0,skyY=360,skyVelocity=0,skyMode='flight',skyRoomStage=0,skyRoomPlayer={x:95,y:210},skyRoomEnemy=null,skyRoomBullets=[],skyRoomShot=0,skyRoomFacing=0;
+let skyDistance=skyCheckpoints[progress.checkpoint]||0,skyY=360,skyVelocity=0,skyMode='flight',skyRoomStage=0,skyRoomPlayer={x:95,y:210},skyRoomEnemy=null,skyRoomBullets=[],skyRoomShot=0,skyRoomFacing=0,skyRoomChestArmed=true;
 let carAngle=0,carSpeed=0,carBoost=0,roadLastCheckpoint=progress.checkpoint;
 let skyFlapQueued=false,skyNextStation=0,skyMisses=0,skyPortalVisibleFor=0,skyPortalArmed=false,skyRoomFrozen=false;
 // Chapter 6 has its own boss arena. Chapter 7 keeps its original red/green-light game.
@@ -2308,7 +2308,7 @@ function skyPuzzle(){
  if(state.sky.cleared.includes(stage)){toast('Задача уже пройдена. Иди к зелёному порталу!');return}
  if(skyRoomEnemy&&skyRoomEnemy.hp>0){toast('⚔️ Сначала победи монстра!');return}
  // Freeze the entire room before the modal is created. This is deliberately redundant with show()/loop pause.
- skyRoomFrozen=true;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[];mouse.down=false;keys={};player.inv=Math.max(player.inv,6);
+ skyRoomFrozen=true;skyRoomChestArmed=false;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[];mouse.down=false;keys={};player.inv=Math.max(player.inv,6);
  quizSeries('🏰 Башня облаков · '+(stage+1),
   'Полёт и вся комната полностью остановлены, пока ты решаешь. После испытаний откроется следующая точка восстановления.',
   generateLegacyLessons('sky',stage),()=>{
@@ -2546,7 +2546,7 @@ function skyEnterRoom(stage){
  // Entering a room is an atomic transition: flight physics and pending flap are stopped immediately.
  skyVelocity=0;skyFlapQueued=false;skyPortalVisibleFor=0;skyPortalArmed=false;skyRoomFrozen=false;
  player.inv=Math.max(player.inv,5);damageFlash=0;
- skyRoomPlayer={x:Math.max(65,r.w*.15),y:r.h*.55};skyRoomFacing=0;skyRoomShot=0;
+ skyRoomPlayer={x:Math.max(65,r.w*.15),y:r.h*.55};skyRoomFacing=0;skyRoomShot=0;skyRoomChestArmed=true;
  skyRoomEnemy={x:r.w*.42,y:r.h*.65,hp:3,phase:0,shot:1.4};
  skyRoomBullets=[];mouse.down=false;keys={};
  toast('🏰 ЛАНД! Убей монстра, затем подойди к сундуку — задача откроется сама.');
@@ -2636,7 +2636,10 @@ function updateSky(dt){
   }
   skyRoomBullets=skyRoomBullets.filter(b=>b.life>0);
   // Proximity interactions work without clicking circles or pressing E.
-  if(skyRoomEnemy&&skyRoomEnemy.hp<=0&&!state.sky.cleared.includes(skyRoomStage)&&dist(skyRoomPlayer,{x:r.w*.58,y:r.h*.5})<85){skyPuzzle();return}
+  // Re-arm only after stepping away; exiting an unfinished quiz must NOT immediately reopen it.
+  const chestDistance=dist(skyRoomPlayer,{x:r.w*.58,y:r.h*.5});
+  if(chestDistance>120)skyRoomChestArmed=true;
+  if(skyRoomChestArmed&&skyRoomEnemy&&skyRoomEnemy.hp<=0&&!state.sky.cleared.includes(skyRoomStage)&&chestDistance<85){skyRoomChestArmed=false;skyPuzzle();return}
   if(state.sky.cleared.includes(skyRoomStage)&&dist(skyRoomPlayer,{x:r.w*.83,y:r.h*.5})<83){skyLeaveRoom();return}
  }
 }
@@ -3429,10 +3432,11 @@ mc.querySelectorAll('[data-hold]').forEach(b=>{
  b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);
 });
 function mcTap(id,fn){const b=document.querySelector(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('active');fn(true);});const end=e=>{b.classList.remove('active');fn(false)};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)}
-const runnerHeld=new Map();
-function runnerTouchReleaseAll(){for(const code of runnerHeld.values())mcDispatch(code,false);runnerHeld.clear();document.querySelectorAll('#runnerTouchControls button').forEach(b=>b.classList.remove('pressed'))}
+const runnerHeld=new Map(),runnerPointerResetters=[];
+function runnerTouchReleaseAll(){for(const code of runnerHeld.values())mcDispatch(code,false);runnerHeld.clear();runnerPointerResetters.forEach(reset=>reset());document.querySelectorAll('#runnerTouchControls button').forEach(b=>b.classList.remove('pressed'))}
 for(const [selector,code] of [['#runnerLeftTouch','ArrowLeft'],['#runnerRightTouch','ArrowRight'],['#runnerJumpTouch','Space']]){
  const b=document.querySelector(selector);let pointer=null;
+ runnerPointerResetters.push(()=>{if(pointer!==null&&b.hasPointerCapture(pointer)){try{b.releasePointerCapture(pointer)}catch{}}pointer=null});
  b.addEventListener('pointerdown',e=>{if(pointer!==null||paused||dead||level!==10)return;e.preventDefault();pointer=e.pointerId;b.setPointerCapture(e.pointerId);runnerHeld.set(e.pointerId,code);b.classList.add('pressed');mcDispatch(code,true)});
  const end=e=>{if(pointer!==e.pointerId)return;pointer=null;if(runnerHeld.has(e.pointerId)){runnerHeld.delete(e.pointerId);mcDispatch(code,false)}b.classList.remove('pressed')};
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,end);
