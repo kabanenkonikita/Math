@@ -683,7 +683,7 @@ const skyObstacles=[
   {x:2770,g:.47},{x:3010,g:.62},{x:3290,g:.45},
   {x:4020,g:.56},{x:4280,g:.39},{x:4550,g:.55}
 ];
-let skyDistance=skyCheckpoints[progress.checkpoint]||0,skyY=360,skyVelocity=0,skyMode='flight',skyRoomStage=0,skyRoomPlayer={x:95,y:210},skyRoomEnemy=null,skyRoomBullets=[],skyRoomShot=0;
+let skyDistance=skyCheckpoints[progress.checkpoint]||0,skyY=360,skyVelocity=0,skyMode='flight',skyRoomStage=0,skyRoomPlayer={x:95,y:210},skyRoomEnemy=null,skyRoomBullets=[],skyRoomShot=0,skyRoomFacing=0;
 let carAngle=0,carSpeed=0,carBoost=0,roadLastCheckpoint=progress.checkpoint;
 let skyFlapQueued=false,skyNextStation=0,skyMisses=0,skyPortalVisibleFor=0,skyPortalArmed=false,skyRoomFrozen=false;
 // Chapter 6 has its own boss arena. Chapter 7 keeps its original red/green-light game.
@@ -2295,6 +2295,7 @@ const skyLessons=[
 function skyPuzzle(){
  const stage=skyRoomStage;
  if(state.sky.cleared.includes(stage)){toast('Задача уже пройдена. Иди к зелёному порталу!');return}
+ if(skyRoomEnemy&&skyRoomEnemy.hp>0){toast('⚔️ Сначала победи монстра!');return}
  // Freeze the entire room before the modal is created. This is deliberately redundant with show()/loop pause.
  skyRoomFrozen=true;skyVelocity=0;skyFlapQueued=false;skyRoomBullets=[];mouse.down=false;keys={};player.inv=Math.max(player.inv,6);
  quizSeries('🏰 Башня облаков · '+(stage+1),
@@ -2534,22 +2535,26 @@ function skyEnterRoom(stage){
  // Entering a room is an atomic transition: flight physics and pending flap are stopped immediately.
  skyVelocity=0;skyFlapQueued=false;skyPortalVisibleFor=0;skyPortalArmed=false;skyRoomFrozen=false;
  player.inv=Math.max(player.inv,5);damageFlash=0;
- skyRoomPlayer={x:Math.max(65,r.w*.15),y:r.h*.55};
+ skyRoomPlayer={x:Math.max(65,r.w*.15),y:r.h*.55};skyRoomFacing=0;skyRoomShot=0;
  skyRoomEnemy={x:r.w*.42,y:r.h*.65,hp:3,phase:0,shot:1.4};
  skyRoomBullets=[];mouse.down=false;keys={};
- toast('🏰 Комната испытаний! Полёт остановлен. Подойди к сундуку и реши задачу.');
+ toast('🏰 ЛАНД! Убей монстра, затем подойди к сундуку — задача откроется сама.');
+}
+function skyLeaveRoom(){
+ if(skyMode!=='room'||!state.sky.cleared.includes(skyRoomStage))return;
+ skyMode='flight';skyNextStation=0;skyDistance=skyCheckpoints[skyRoomStage+1];skyY=Math.min(H*.52,370);
+ skyVelocity=0;skyFlapQueued=false;skyRoomFrozen=false;skyRoomBullets=[];mouse.down=false;player.inv=2.5;
+ save();hud();toast('🛩️ Продолжаем полёт! 🔮 Контрольная точка сохранена.');
 }
 function skyInteract(){
- if(skyMode!=='room')return;
+ if(skyMode!=='room'||skyRoomFrozen)return;
  const r=skyRoomRect(),chest={x:r.w*.58,y:r.h*.5},exit={x:r.w*.83,y:r.h*.5};
  if(dist(skyRoomPlayer,chest)<96){skyPuzzle();return}
  if(dist(skyRoomPlayer,exit)<96){
-  if(!state.sky.cleared.includes(skyRoomStage)){toast('🔒 Сначала открой сундук и реши задачи.');return}
-  skyMode='flight';skyNextStation=0;skyDistance=skyCheckpoints[skyRoomStage+1];skyY=Math.min(H*.52,370);
-  skyVelocity=0;skyFlapQueued=false;player.inv=2.5;
-  save();hud();toast('🛩️ Продолжаем полёт! 🔮 Контрольная точка сохранена.');return;
+  if(!state.sky.cleared.includes(skyRoomStage)){toast('🔒 Победи монстра и реши задачи у сундука.');return}
+  skyLeaveRoom();return;
  }
- toast('Подойди к жёлтому сундуку или к зелёному порталу и нажми E.');
+ toast('Убей монстра, подойди к сундуку, затем к порталу. Нажимать E не требуется.');
 }
 function updateSky(dt){
  if(skyMode==='flight'){
@@ -2579,15 +2584,15 @@ function updateSky(dt){
    const portalVisible=portalX>58&&portalX<W-58;
    if(portalVisible)skyPortalVisibleFor+=dt;else if(portalX>playerX)skyPortalVisibleFor=0;
    skyPortalArmed=portalVisible&&skyPortalVisibleFor>=.55;
-   const hitPortal=skyPortalArmed&&Math.hypot(portalX-playerX,(portalY-skyY)*.78)<31;
+   const hitPortal=skyPortalArmed&&Math.hypot(portalX-playerX,(portalY-skyY)*.78)<43;
    if(hitPortal){
      skyDistance=next;skyNextStation=0;skyPortalVisibleFor=0;skyPortalArmed=false;skyEnterRoom(stage);
    }else if(portalX<playerX-70){
      skyMisses++;skyNextStation=next+Math.max(900,W+360);skyPortalVisibleFor=0;skyPortalArmed=false;
-     toast('🏰 Комната пропущена. Она появится снова позже — войди точно в светящийся центр.');
+     toast('↪️ Станцию облетели! Она появится дальше — для победы надо пройти все 3.');
    }
   }
-  if(stage>=3&&skyDistance>=skyFinish){skyDistance=skyFinish;state.sky.finished=true;save();win()}
+  if([0,1,2].every(i=>state.sky.cleared.includes(i))&&skyDistance>=skyFinish){skyDistance=skyFinish;state.sky.finished=true;save();win()}
  }else{
   // While a math task is open nothing in the room is allowed to move or hurt the player.
   if(skyRoomFrozen||paused||modal.classList.contains('show')||pauseMenuOpen)return;
@@ -2595,13 +2600,17 @@ function updateSky(dt){
   const dx=Math.abs(tankJoy.x)>.08?tankJoy.x:Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft));
   const dy=Math.abs(tankJoy.y)>.08?tankJoy.y:Number(!!(keys.KeyS||keys.ArrowDown))-Number(!!(keys.KeyW||keys.ArrowUp));
   const m=Math.hypot(dx,dy)||1;
+  if(Math.hypot(dx,dy)>.13)skyRoomFacing=Math.atan2(dy,dx);
   skyRoomPlayer.x=Math.max(28,Math.min(r.w-28,skyRoomPlayer.x+dx/m*220*dt));
   skyRoomPlayer.y=Math.max(50,Math.min(r.h-30,skyRoomPlayer.y+dy/m*220*dt));
   skyRoomShot=Math.max(0,skyRoomShot-dt);
-  if(mouse.down&&skyRoomShot<=0){
-   const vx=mouse.x-r.x-skyRoomPlayer.x,vy=mouse.y-r.y-skyRoomPlayer.y,a=Math.atan2(vy,vx);
-   skyRoomBullets.push({x:skyRoomPlayer.x,y:skyRoomPlayer.y,vx:Math.cos(a)*540,vy:Math.sin(a)*540,life:.8});
-   skyRoomShot=.25;
+  // On touch devices moving the stick also fires in the current walking direction.
+  // FIRE separately lets the player shoot while stationary, facing where they last walked.
+  const movingStick=isTouchDevice&&Math.hypot(tankJoy.x,tankJoy.y)>.15;
+  if((mouse.down||movingStick)&&skyRoomShot<=0){
+   const a=isTouchDevice?skyRoomFacing:Math.atan2(mouse.y-r.y-skyRoomPlayer.y,mouse.x-r.x-skyRoomPlayer.x);
+   skyRoomBullets.push({x:skyRoomPlayer.x+Math.cos(a)*18,y:skyRoomPlayer.y+Math.sin(a)*18,vx:Math.cos(a)*540,vy:Math.sin(a)*540,life:1.0});
+   skyRoomShot=.21;
   }
   if(skyRoomEnemy&&skyRoomEnemy.hp>0){
    skyRoomEnemy.phase+=dt;
@@ -2615,6 +2624,9 @@ function updateSky(dt){
    if(skyRoomEnemy&&skyRoomEnemy.hp>0&&dist(b,skyRoomEnemy)<29){b.life=0;skyRoomEnemy.hp--;if(skyRoomEnemy.hp<=0)reward(20,'Хранитель башни побеждён!')}
   }
   skyRoomBullets=skyRoomBullets.filter(b=>b.life>0);
+  // Proximity interactions work without clicking circles or pressing E.
+  if(skyRoomEnemy&&skyRoomEnemy.hp<=0&&!state.sky.cleared.includes(skyRoomStage)&&dist(skyRoomPlayer,{x:r.w*.58,y:r.h*.5})<85){skyPuzzle();return}
+  if(state.sky.cleared.includes(skyRoomStage)&&dist(skyRoomPlayer,{x:r.w*.83,y:r.h*.5})<83){skyLeaveRoom();return}
  }
 }
 function updateCar(dt){
@@ -2885,7 +2897,7 @@ function drawSky(){
   ctx.beginPath();ctx.moveTo(-7,-5);ctx.lineTo(8,30);ctx.lineTo(-22,19);ctx.fillStyle='#dc5d46';ctx.fill();
   circle(-4,-19,13,'#3c9de0');circle(-4,-24,9,'#ffd0a0');circle(-7,-27,2,'#1e2836');
   rect(-43,-25,10,22,'#bc543e');ctx.restore();
-  text('🛩️ '+Math.round(skyDistance)+' / '+skyFinish+' м',W/2,93,21,'#174769');
+  text('🛩️ '+Math.round(skyDistance)+' / '+skyFinish+' м · 🧩 '+state.sky.cleared.length+'/3 станций',W/2,93,Math.min(21,Math.max(12,W/24)),'#174769');
   text('ПРОБЕЛ / КЛИК = ВЗЛЕТЕТЬ',W/2,H-58,17,'#164b70');
  }else{
   const r=skyRoomRect();
@@ -2895,19 +2907,19 @@ function drawSky(){
   rect(r.x,r.y,26,r.h,'#465277');rect(r.x+r.w-26,r.y,26,r.h,'#465277');
   const cx=r.x+r.w*.58,cy=r.y+r.h*.5,px=r.x+r.w*.83,py=r.y+r.h*.5;
   circle(cx,cy,42,'#b77c39');text(state.sky.cleared.includes(skyRoomStage)?'✅':'📦',cx,cy+12,36);
-  text('E: задача',cx,cy-55,15,'#fff3b1');
+  text(state.sky.cleared.includes(skyRoomStage)?'✅ Готово':skyRoomEnemy?.hp>0?'⚔️ Сначала монстр':'🧩 Подойди: задача',cx,cy-55,15,'#fff3b1');
   circle(px,py,42,state.sky.cleared.includes(skyRoomStage)?'#55ce9f':'#8e7aa4');
   text(state.sky.cleared.includes(skyRoomStage)?'🌀':'🔒',px,py+12,34);
-  text('E: улететь',px,py-55,14,'#e8fff3');
+  text('Подойди: вылет',px,py-55,14,'#e8fff3');
   if(skyRoomEnemy&&skyRoomEnemy.hp>0){const ex=r.x+skyRoomEnemy.x,ey=r.y+skyRoomEnemy.y;circle(ex,ey+3,22,'#9d56d3');circle(ex-8,ey-4,3,'#0b1839');circle(ex+8,ey-4,3,'#0b1839');text('✦',ex,ey+12,19,'#fff')}
   for(const b of skyRoomBullets)circle(r.x+b.x,r.y+b.y,6,'#ffe780');
   if(player.inv<=0||Math.floor(time*12)%2===0){circle(r.x+skyRoomPlayer.x,r.y+skyRoomPlayer.y,20,'#3a9ddf');circle(r.x+skyRoomPlayer.x,r.y+skyRoomPlayer.y-8,14,'#ffd4aa')}
-  text('🏰 КОМНАТА '+(skyRoomStage+1)+' · WASD, E, ЛКМ',W/2,90,20,'#12476c');
-  text('Подойди к сундуку, реши задания, затем войди в портал',W/2,H-49,Math.min(17,Math.max(11,W/50)),'#23435d');
+  text('🏰 ЛАНД '+(skyRoomStage+1)+' · МОНСТР → ЗАДАЧА → ВЫЛЕТ',W/2,90,Math.min(20,Math.max(12,W/28)),'#12476c');
+  text(skyRoomEnemy?.hp>0?'🕹️ Беги и стреляй по направлению движения':state.sky.cleared.includes(skyRoomStage)?'✅ Иди к порталу — вылет автоматический':'📦 Подойди к сундуку — задача откроется сама',W/2,H-49,Math.min(17,Math.max(11,W/50)),'#23435d');
  }
  if(damageFlash>0){ctx.fillStyle=`rgba(225,36,53,${Math.min(.27,damageFlash*.67)})`;ctx.fillRect(0,0,W,H)}
  if(dead){rect(0,0,W,H,'#080f23cf');text('💀 САМОЛЁТИК РАЗБИЛСЯ',W/2,H/2-35,Math.min(36,Math.max(19,W/23)));text('Возрождение у контрольной точки: '+checkpoints[state.sky.checkpoint].name,W/2,H/2+16,Math.min(20,Math.max(12,W/48)))}
- if(!paused&&!dead)document.querySelector('#tip').textContent=skyMode==='flight'?'Пробел или клик — взлететь · Не врезайся в трубы · Esc — пауза':'WASD — идти · E у сундука — задачка · E у портала — продолжить · ЛКМ — стрелять';
+ if(!paused&&!dead)document.querySelector('#tip').textContent=skyMode==='flight'?'Пробел или клик — взлететь · Станции можно облететь, но пройти нужно все':'В ЛАНДЕ: джойстик — ходьба и стрельба · сундук/портал срабатывают при приближении';
 }
 function solid(x,y,r){let l=Math.floor((x-r)/TILE),rr=Math.floor((x+r)/TILE),t=Math.floor((y-r)/TILE),b=Math.floor((y+r)/TILE);for(let yy=t;yy<=b;yy++)for(let xx=l;xx<=rr;xx++)if(walls.has(key(xx,yy))||(!progress.door&&level<=2&&xx===(level===1?12:13)&&yy===8))return true;return false}
 function move(o,dx,dy,r){if(!solid(o.x+dx,o.y,r))o.x+=dx;if(!solid(o.x,o.y+dy,r))o.y+=dy}function nearest(){let items=[...chests.filter(c=>!progress.chests.includes(c.id)).map(c=>({...c,kind:'chest'}))];if(!progress.door)items.push({...gate,kind:'door'});items.push({...portal,kind:'portal'});return items.filter(i=>dist(i,player)<TILE*.95).sort((a,b)=>dist(a,player)-dist(b,player))[0]}
@@ -3359,7 +3371,7 @@ window.addEventListener('resize',()=>{if(level===20){const c=geoWorld.querySelec
 function intro(){
  document.body.classList.add('at-home');skyRoomFrozen=false;
  const desc={1:'Исследуй шахту, стреляй по слизням и открывай математические сундуки.',2:'Изучи отрицательные числа в ледяном лабиринте. Сначала найди числовую прямую.',3:'Лети на самолётике через воздушные препятствия. Пробел — взмах вверх. После участка полёта войди в математическую комнату.',4:'Два лагеря: твой слева, противники справа. Сначала спокойно потренируйся за укреплениями. Затем вражеские защитники прячутся за стенами, а штурмовики выезжают в атаку. Реши задания на трёх математических станциях и открой ворота. Во время задач бой стоит на паузе.',5:'Космический экспресс! Корабль летит сам, а ты управляешь полосой. Сначала около 27 секунд полёта и тренировки, затем математическая станция. Обходи препятствия или сбивай их лазером. После заданий нажми «Продолжить полёт».',6:'Змеиный босс: три настоящих сражения с огромным извивающимся червём. Уничтожай сегменты, уклоняйся от яда и рывков. После победы ищи портал с математикой: формула суммы 1 + 2 + … + n.',7:'Красный свет, зелёный свет: беги вместе с ботами только на зелёный. На красный остановись! Путь стал короче. На станциях расставляй флаги и пробирки.',8:'Неоновая аркада с порталами: обратная гравитация, ракета, мини-куб и ускорение. Прыгай, летай, уклоняйся от пил и дронов. На трёх воротах — математика вперемешку.',9:'Трёхэтажный лабиринт Bounce! Перемещайся влево и вправо, карабкайся и спускайся по лестницам, ищи секретные звёзды и замки на разных этажах.',10:'ГОНКА РИСКА! Герой автоматически бежит по трём дорожкам. Выбирай безопасную полосу, собирай золото и бонусы, обегай пилы и пропасти. После длинного забега выбери бокс и запусти героя как можно дальше к финишу.',11:'ГОРОД ЧЁРНЫХ ДЫР! Броди по огромному городу, поглощай машины и здания, увеличивайся, убегай от больших чёрных дыр и съедай маленькие. Два здания-лаборатории с математикой. Затем найди портал.',12:'ЗВЁЗДНЫЙ КАРТОГРАФ! Изучи оси X и Y, положительные и отрицательные координаты. Отмечай точки на сетке и соединяй их в линию, квадрат, прямоугольник и цветок.',13:'КУЗНИЦА СТЕПЕНЕЙ! Собери степени 0, 1, квадрат, куб и башню двоек до 2¹⁰. Каждый шаг вычисляй сам.',14:'ЛИФТ КООРДИНАТ! Поднимайся и спускайся по этажам, перемещайся по X и Y и ищи точки.',15:'ФАБРИКА ФАКТОРИАЛОВ! Собери все рассадки роботов и посчитай факториалы от 0! до 10!.',16:'САД ФИБОНАЧЧИ! Выращивай числа из суммы двух предыдущих, ищи пропуски и открывай новые ветви.',17:'ЛАБОРАТОРИЯ ЗНАКОВ! Научись умножать отрицательные числа, длинные цепочки и смешанные выражения.',18:'ЭКСПЕДИЦИЯ К НУЛЮ! Исследуй числовую прямую и пойми, что модуль — это расстояние от числа до нуля.',21:'УГЛЫ ВОКРУГ НАС! Управляй лучом, находи острые, прямые, тупые, развёрнутые, вогнутые и полные углы, замечай их у фигур.',19:'ПЛОСКИЕ ФИГУРЫ! Ставь точки, соединяй вершины, открывай семейства треугольников и четырёхугольников, ищи формы вокруг себя.',20:'ОБЪЁМНЫЕ ФИГУРЫ! Крути модели пальцем, изучай грани, рёбра и вершины, раскрой загадку пяти правильных многогранников.'};
- const controls=level===21?'Вращай луч ползунком или кнопками; находи углы в фигурах.':level>=19?'Касайся фигур, строй многоугольники и выбирай ответы. В 3D-лаборатории вращай модель пальцем. ☰ — меню.':level>=13?'Мышь — взаимодействовать с математическими механизмами. В лифте — стрелки или WASD. Esc — пауза.':level===12?'Мышь или касание — выбрать карточку с координатой и отметить точку на плоскости. Esc — пауза.':level===10?'Держи A/D или ←/→ — смещаться по узкому мосту. Пробел — прыжок через пропасти и низкие барьеры. На финише — запуск из бокса.':level===11?'WASD или стрелки — двигать чёрную дыру. E — войти в лабораторию.':level===8?'Пробел / ↑ / клик — прыгать. В портале ракеты удерживай пробел для взлёта.':level===9?'A/D — катиться, пробел — прыжок; W/↑ и S/↓ — подъём и спуск по лестницам. E — замок.':level===6?'WASD — движение, мышь — прицел, ЛКМ — стрелять, E — войти в портал после победы.':level===7?'Держи W/↑ только на зелёный свет; отпусти клавишу на красный. На воротах нажми E или большую кнопку. В заданиях перетаскивай карточки на стол, собирай варианты и изучай дерево перебора.':level===3?'Пробел / клик — подлететь вверх. В комнате: WASD — ходьба, мышь + ЛКМ — стрельба, E — сундук и портал.':level===4?'На телефоне: левый джойстик — плавное движение и направление башни, справа — ОГОНЬ. На компьютере: WASD, пробел или ЛКМ — выстрел, E — математическая станция.':level===5?'A/D или ←/→ — выбрать одну из трёх полос. Корабль летит автоматически. Пробел или ЛКМ — лазер (можно не стрелять). E — войти на станцию.':'WASD / стрелки — ходьба, мышь + ЛКМ — стрельба, E — сундуки и двери.';
+ const controls=level===21?'Вращай луч ползунком или кнопками; находи углы в фигурах.':level>=19?'Касайся фигур, строй многоугольники и выбирай ответы. В 3D-лаборатории вращай модель пальцем. ☰ — меню.':level>=13?'Мышь — взаимодействовать с математическими механизмами. В лифте — стрелки или WASD. Esc — пауза.':level===12?'Мышь или касание — выбрать карточку с координатой и отметить точку на плоскости. Esc — пауза.':level===10?'Держи A/D или ←/→ — смещаться по узкому мосту. Пробел — прыжок через пропасти и низкие барьеры. На финише — запуск из бокса.':level===11?'WASD или стрелки — двигать чёрную дыру. E — войти в лабораторию.':level===8?'Пробел / ↑ / клик — прыгать. В портале ракеты удерживай пробел для взлёта.':level===9?'A/D — катиться, пробел — прыжок; W/↑ и S/↓ — подъём и спуск по лестницам. E — замок.':level===6?'WASD — движение, мышь — прицел, ЛКМ — стрелять, E — войти в портал после победы.':level===7?'Держи W/↑ только на зелёный свет; отпусти клавишу на красный. На воротах нажми E или большую кнопку. В заданиях перетаскивай карточки на стол, собирай варианты и изучай дерево перебора.':level===3?'Клик / пробел — взмах крыльями. Станцию можно облететь: она появится позже, но пройти нужно все 3. В ЛАНДЕ на телефоне левый джойстик одновременно двигает и стреляет по направлению бега. Убей монстра, подойди к сундуку — задачи откроются сами, затем к зелёному порталу — автоматический вылет.':level===4?'На телефоне: левый джойстик — плавное движение и направление башни, справа — ОГОНЬ. На компьютере: WASD, пробел или ЛКМ — выстрел, E — математическая станция.':level===5?'A/D или ←/→ — выбрать одну из трёх полос. Корабль летит автоматически. Пробел или ЛКМ — лазер (можно не стрелять). E — войти на станцию.':'WASD / стрелки — ходьба, мышь + ЛКМ — стрельба, E — сундуки и двери.';
  const gameCard=(i)=>{const unlocked=canEnterLevel(i);const done=chapterCompleted(i);const name=chapterNames[i].replace(/^\S+\s*/, '');const emoji=chapterNames[i].split(' ')[0];return `<button class="mat-card ${i===level?'is-current':''} ${done?'is-done':''}" data-mat-level="${i}" ${unlocked?'':'disabled'} aria-label="${name}, ${unlocked?(done?'пройдено':'доступно'):'закрыто'}"><span class="mat-emoji">${emoji}</span><span class="mat-name">${name}</span><span class="mat-status">${done?'✓ Пройдено':i===level?'▶ Продолжить':unlocked?'Играть':'🔒 Откроется позже'}</span></button>`};
  const gameGrid=(indices)=>indices.map(gameCard).join('');
  show(`<div class="home-top"><h1>🎮 МатИгры</h1><span class="pill">🪙 ${state.gold||0}</span></div>
@@ -3410,12 +3422,12 @@ mcTap('#mcJump',down=>{if(down)mcDispatch('Space',true);else mcDispatch('Space',
 mcTap('#mcInteract',down=>{if(down)mcDispatch('KeyE',true);else mcDispatch('KeyE',false)});
 mcTap('#mcFire',down=>{if(down){squidAudioUnlock();mouse.down=true;if(isMobileCombat())mobileApplyAim();else{mouse.x=W*.75;mouse.y=H*.5}if(level===3&&skyMode==='flight')skyFlapQueued=true;if(level===5)spaceShotQueued=true;if(level===8)dashJumpQueued=true;if(level===9)bounceJumpQueued=true;if(level===10&&runnerMode==='run')runnerJumpQueued=true;}else mouse.down=false});
 document.querySelector('#mcPause').addEventListener('click',e=>{e.preventDefault();mcRelease();if(pauseMenuOpen)closePause();else openPause()});
-function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11&&!modal.classList.contains('show');document.body.classList.toggle('tank-game',level===4&&gameplay);document.body.classList.toggle('joy-game',isTouchDevice&&[1,2,6,7,8,9,11].includes(level)&&gameplay);document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);document.body.classList.toggle('game-running',gameplay);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?'flight':level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
+function mcRefresh(){const gameplay=!paused&&!dead&&!pauseMenuOpen&&level<=11&&!modal.classList.contains('show');document.body.classList.toggle('tank-game',level===4&&gameplay);document.body.classList.toggle('joy-game',isTouchDevice&&([1,2,6,7,8,9,11].includes(level)||(level===3&&skyMode==='room'))&&gameplay);document.body.classList.toggle('tank-touch',gameplay&&level===4&&isTouchDevice);document.body.classList.toggle('game-running',gameplay);mc.style.visibility=gameplay?'visible':'hidden';const mode=level===3?(skyMode==='room'?'sky-room':'flight'):level===5?'space':level===10?'runner':level===8||level===9?'platform':level===7?'squid':level===12?'coord':'combat';
  const jump=document.querySelector('#mcJump'),fire=document.querySelector('#mcFire'),act=document.querySelector('#mcInteract');
- jump.hidden=!['flight','runner','platform'].includes(mode);fire.hidden=['runner','coord'].includes(mode);act.hidden=['flight','runner','space'].includes(mode);
+ jump.hidden=!['flight','runner','platform'].includes(mode);fire.hidden=['runner','coord','flight'].includes(mode);act.hidden=['flight','runner','space'].includes(mode);
  jump.textContent=mode==='flight'?'🪽':'⤒';fire.textContent=mode==='space'?'⚡':'🎯';
  document.querySelector('#mcUp').hidden=mode==='space'||mode==='runner';document.querySelector('#mcDown').hidden=mode==='space'||mode==='runner';
- document.querySelector('#mcHint').textContent=mode==='runner'?'◀ ▶ двигаться · ⤒ прыгать':mode==='flight'?'⤒ взмах крыльев':mode==='space'?'◀ ▶ полоса · ⚡ выстрел':'Стрелки — движение · ✦ действие';
+ document.querySelector('#mcHint').textContent=mode==='sky-room'?'🕹️ Беги и стреляй по направлению движения':mode==='runner'?'◀ ▶ двигаться · ⤒ прыгать':mode==='flight'?'⤒ взмах крыльев':mode==='space'?'◀ ▶ полоса · ⚡ выстрел':'Стрелки — движение · ✦ действие';
 }
 mcRefresh();setInterval(mcRefresh,180);document.addEventListener('visibilitychange',()=>{if(document.hidden)mcRelease()});
 // The academy uses an in-game number pad; no system keyboard covers the puzzle.
