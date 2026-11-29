@@ -39,3 +39,17 @@ test('new game is linked in Math home',async({page})=>{
  await page.goto('/');await expect(page.locator('#appLoader')).toBeHidden({timeout:12000});
  await expect(page.locator('a[href="corners.html"]')).toBeVisible();
 });
+
+test('ball can target all four corners and changes axis after successful returns',async({page})=>{
+ await page.goto('/corners.html');await page.locator('[data-count="4"]').click();await page.locator('#continue').click();
+ const seen=await page.evaluate(()=>{
+  const api=window.__cornerTest;const corners=new Set();const paths=new Set();
+  for(let i=0;i<120;i++){api.serve();let state=api.state();corners.add(state.target);
+   for(let j=0;j<8;j++){api.reflect(state.target);state=api.state();corners.add(state.target);
+    paths.add(Math.sign(state.ball.vx)+','+Math.sign(state.ball.vy));}
+  }
+  return {corners:[...corners],paths:[...paths]};
+ });
+ expect(seen.corners.sort()).toEqual([0,1,2,3]);
+ expect(seen.paths.length).toBeGreaterThanOrEqual(4);
+});
