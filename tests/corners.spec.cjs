@@ -53,3 +53,18 @@ test('ball can target all four corners and changes axis after successful returns
  expect(seen.corners.sort()).toEqual([0,1,2,3]);
  expect(seen.paths.length).toBeGreaterThanOrEqual(4);
 });
+
+test('racing game: touching a player quadrant changes only their lane',async({page})=>{
+ await page.goto('/corners.html');await page.locator('[data-count="4"]').click();await page.locator('#continue').click();
+ const before=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.lane));
+ await page.evaluate(()=>window.__cornerTest.press(2));
+ const after=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.lane));
+ expect(after[2]).toBe(1-before[2]);
+ for(const i of [0,1,3])expect(after[i]).toBe(before[i]);
+});
+test('racing game: obstacle course advances in active gameplay',async({page})=>{
+ await page.goto('/corners.html');await page.locator('[data-count="1"]').click();await page.locator('#continue').click();
+ await page.waitForTimeout(450);
+ const state=await page.evaluate(()=>window.__cornerTest.state());
+ expect(state.runners[0].meters).toBeGreaterThan(0);
+});
