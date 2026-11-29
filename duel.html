@@ -17,7 +17,7 @@ document.querySelector('#restart').addEventListener('click',()=>{phase='start';t
 document.querySelector('#goal').addEventListener('change',()=>{if(phase==='start')status.textContent='До '+document.querySelector('#goal').value+' очков';});
 function touchPosition(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)/rect.width*W,y:(e.clientY-rect.top)/rect.height*H};}
 function pointer(e){const pos=touchPosition(e);const who=pos.x<W/2?0:1;touches.set(e.pointerId,who);paddles[who]=clamp(pos.y,PH/2+PAD,H-PH/2-PAD);}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();canvas.setPointerCapture(e.pointerId);pointer(e)});
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}pointer(e)});
 canvas.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;e.preventDefault();const who=touches.get(e.pointerId),pos=touchPosition(e);paddles[who]=clamp(pos.y,PH/2+PAD,H-PH/2-PAD);});
 for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>touches.delete(e.pointerId));
 addEventListener('keydown',e=>{if(['KeyW','KeyS','ArrowUp','ArrowDown'].includes(e.code)){e.preventDefault();held.add(e.code)}});
