@@ -32,7 +32,7 @@ test('expedition to zero presents interactive modulus tasks',async({page})=>{
  await expect(page.locator('#academyWorld')).toContainText(/модул|расстояни|нуль|нуля|числов/i);
 });
 test('mobile Bounce: joystick drag does not jump and jump button works',async({browser})=>{
- const context=await browser.newContext({...devices['iPhone 13'],browserName:undefined});
+ const context=await browser.newContext({...devices['iPhone 13']});
  const page=await context.newPage(),failures=errors(page);
  await prepare(page,9);await page.locator('#go').click();
  await expect(page.locator('body')).toHaveClass(/joy-game/);
