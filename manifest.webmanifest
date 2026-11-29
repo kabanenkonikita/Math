@@ -1,7 +1,7 @@
 {
   "name": "МатИгры — математические игры и тренажёры",
   "short_name": "МатИгры",
-  "start_url": "./index.html?v=91",
+  "start_url": "./index.html?v=96",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101629",
