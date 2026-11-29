@@ -1,0 +1,41 @@
+const {test,expect,devices}=require('@playwright/test');
+for(const n of [1,2,3,4]){
+ test('four corners: start with '+n+' player(s)',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/corners.html');
+ await expect(page.locator('#continue')).toBeDisabled();
+ await page.locator('[data-count="'+n+'"]').click();
+ await expect(page.locator('#continue')).toBeEnabled();
+ await page.locator('#continue').click();
+ await expect(page.locator('#overlay')).toBeHidden();
+ expect((await page.evaluate(()=>window.__cornerTest.state())).count).toBe(n);
+ expect(errors).toEqual([]);
+ });
+}
+test('loser must solve a problem before the round continues',async({page})=>{
+ await page.goto('/corners.html');await page.locator('[data-count="2"]').click();await page.locator('#continue').click();
+ await page.evaluate(()=>window.__cornerTest.miss(0));
+ await expect(page.locator('#overlay')).toBeVisible();
+ await expect(page.locator('#title')).toContainText('Красный');
+ const q=await page.evaluate(()=>window.__cornerTest.state().question);
+ expect(q.options).toHaveLength(4);
+ await page.evaluate(v=>window.__cornerTest.answer(v),q.options.find(v=>v!==q.answer));
+ await expect(page.locator('#feedback')).toContainText('Попробуй');
+ await page.evaluate(v=>window.__cornerTest.answer(v),q.answer);
+ await expect(page.locator('#continue')).toBeVisible();
+ await page.locator('#continue').click();await expect(page.locator('#overlay')).toBeHidden();
+});
+test('bot missing a ball does not force a human to solve its question',async({page})=>{
+ await page.goto('/corners.html');await page.locator('[data-count="1"]').click();await page.locator('#continue').click();
+ await page.evaluate(()=>window.__cornerTest.miss(3));
+ await expect(page.locator('#overlay')).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>window.__cornerTest.state().phase),{timeout:3000}).toBe('play');
+});
+test('all collection topics are represented in the question bank',async({page})=>{
+ await page.goto('/corners.html');
+ const content=await page.locator('script').last().textContent();
+ for(const topic of ['arithmetic','multiply','divide','negative','modulus','powers','factorial','fibonacci','coordinate','signs','percent','fraction','geometry','area','volume','angles','equation','sequence','prime','rounding'])expect(content).toContain(topic+':');
+});
+test('new game is linked in Math home',async({page})=>{
+ await page.goto('/');await expect(page.locator('#appLoader')).toBeHidden({timeout:12000});
+ await expect(page.locator('a[href="corners.html"]')).toBeVisible();
+});
