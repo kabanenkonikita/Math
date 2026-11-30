@@ -61,7 +61,7 @@ test('gravity flip animates smoothly instead of teleporting',async({page})=>{
 test('track has floating islands and the runner stands close to ground',async({page})=>{
  await start(page,2);
  const state=await page.evaluate(()=>window.__cornerTest.state());
- expect(state.islands).toHaveLength(4);expect(state.finish).toBe(9000);
+ expect(state.islands).toHaveLength(5);expect(state.caves).toHaveLength(4);expect(state.finish).toBe(11200);
  const height=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
  expect(height).toBeGreaterThan(445);
  expect(height).toBeLessThan(480);
@@ -109,4 +109,41 @@ test('bumps cause an actual stop, not merely a small speed reduction',async({pag
  });
  expect(result.halt).toBeGreaterThan(0);
  expect(result.delta).toBe(0);
+});
+
+test('middle island catches a descending runner from either wall',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+  const t=window.__cornerTest,p=t.state().islands[0],hits=[];
+  for(const side of [0,1]){
+   t.debugSet(0,{x:p.start+160,side,fromSide:1-side,transition:.25,flipTime:.48,onIsland:false,islandIndex:-1,boost:0,slow:0});
+   t.update(.04);
+   hits.push(t.state().runners[0]);
+  }
+  return hits;
+ });
+ for(const r of result){expect(r.onIsland).toBe(true);expect(r.islandIndex).toBe(0);expect(r.boost).toBeGreaterThan(2);}
+});
+test('island remains solid while running and allows deliberate departure',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+  const t=window.__cornerTest,p=t.state().islands[0];
+  t.debugSet(0,{x:p.start+100,side:0,fromSide:1,transition:.25,flipTime:.48,onIsland:false,islandIndex:-1});
+  t.update(.04);const before=t.state().runners[0];
+  t.update(.2);const after=t.state().runners[0];
+  const jumped=t.jump(0);const leaving=t.state().runners[0];
+  return{before,after,jumped,leaving};
+ });
+ expect(result.before.onIsland).toBe(true);
+ expect(result.after.onIsland).toBe(true);
+ expect(result.jumped).toBe(true);
+ expect(result.leaving.onIsland).toBe(false);
+});
+test('touch regions display the colors and labels of selected players',async({page})=>{
+ await start(page,3);
+ const buttons=page.locator('#touch button');
+ await expect(buttons.nth(0)).toBeVisible();
+ await expect(buttons.nth(2)).toBeVisible();
+ await expect(buttons.nth(3)).toBeHidden();
+ expect(await buttons.nth(0).evaluate(el=>getComputedStyle(el).color)).not.toBe(await buttons.nth(1).evaluate(el=>getComputedStyle(el).color));
 });
