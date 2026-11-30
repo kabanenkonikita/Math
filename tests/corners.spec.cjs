@@ -90,20 +90,23 @@ test('bots can be explicitly enabled but default to off',async({page})=>{
 test('shared camera zooms out as racers separate',async({page})=>{
  await start(page,2);
  const camera=await page.evaluate(()=>{
- const t=window.__cornerTest;
- const initial=t.state().camera().scale;
- // Slow one racer by repeatedly advancing the other via simulation; compare adaptive scale.
- for(let k=0;k<120;k++)t.update(.04);
+ const t=window.__cornerTest,initial=t.state().camera().scale;
+ t.debugSet(0,{x:120});t.debugSet(1,{x:2100});
  return{initial,after:t.state().camera().scale};
  });
- expect(camera.after).toBeLessThanOrEqual(camera.initial);
+ expect(camera.after).toBeLessThan(camera.initial);
 });
 test('bumps cause an actual stop, not merely a small speed reduction',async({page})=>{
  await start(page,2);
  const result=await page.evaluate(()=>{
- const t=window.__cornerTest;let found=false;
- for(let k=0;k<4000;k++){t.update(.04);const r=t.state().runners[0];if(r.halt>0){found=true;const x=r.x;t.update(.04);return{found,delta:t.state().runners[0].x-x};}}
- return{found};
+ const t=window.__cornerTest;
+ t.debugSet(0,{x:275,side:0,transition:0});
+ t.debugFeature(0,{x:290,side:0,type:'bump'});
+ t.update(.1);
+ const hit=t.state().runners[0],x=hit.x;
+ t.update(.04);
+ return{halt:hit.halt,delta:t.state().runners[0].x-x};
  });
- expect(result.found).toBe(true);expect(result.delta).toBe(0);
+ expect(result.halt).toBeGreaterThan(0);
+ expect(result.delta).toBe(0);
 });
