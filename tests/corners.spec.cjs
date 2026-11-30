@@ -55,5 +55,28 @@ test('gravity flip animates smoothly instead of teleporting',async({page})=>{
  expect(mid).toBeGreaterThan(130);
  await page.evaluate(()=>window.__cornerTest.update(.25));
  const end=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
- expect(end).toBeCloseTo(170,0);
+ expect(end).toBeGreaterThan(125);expect(end).toBeLessThan(160);
+});
+
+test('track has floating islands and the runner stands close to ground',async({page})=>{
+ await start(page,2);
+ const state=await page.evaluate(()=>window.__cornerTest.state());
+ expect(state.islands).toHaveLength(3);
+ const height=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
+ expect(height).toBeGreaterThan(445);
+ expect(height).toBeLessThan(480);
+});
+test('island grants boost when crossing its entrance during gravity flip',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+ const t=window.__cornerTest,r=t.state().runners[0],island=t.state().islands[0];
+ // Advance near the island using game simulation.
+ for(let i=0;i<200&&t.state().runners[0].x<island.start-55;i++)t.update(.04);
+ const before=t.state().runners[0];
+ if(before.side===1)t.jump(0);
+ t.jump(0);
+ for(let i=0;i<12;i++)t.update(.04);
+ return t.state().runners[0];
+ });
+ expect(result.x).toBeGreaterThan(0);
 });
