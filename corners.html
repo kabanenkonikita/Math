@@ -81,7 +81,7 @@ function featureAt(f,i){return mode==='shared'?f.x:f.x+(i*37)%105;}
 // During the flip the runner is above the hazards; obstacles are resolved on landing.
 function flipProgress(r){return r.flipTime>0?clamp(1-r.transition/r.flipTime,0,1):1;}
 function easedFlip(r){const t=flipProgress(r);return t*t*(3-2*t);}
-function runnerHeight(r,ground,ceiling,offset){if(r.onIsland)return (ground+ceiling)/2-34;const a=r.fromSide===2?(ground+ceiling)/2-34:r.fromSide===0?ground-offset:ceiling+offset,b=r.side===0?ground-offset:ceiling+offset;return a+(b-a)*easedFlip(r)-Math.sin(Math.PI*flipProgress(r))*18;}
+function runnerHeight(r,ground,ceiling,offset){if(r.onIsland)return (ground+ceiling)/2-20;const a=r.fromSide===2?(ground+ceiling)/2-20:r.fromSide===0?ground-offset:ceiling+offset,b=r.side===0?ground-offset:ceiling+offset;return a+(b-a)*easedFlip(r)-Math.sin(Math.PI*flipProgress(r))*18;}
 function paintRunner(r,px,py,size=33){ctx.save();ctx.translate(px,py);if(r.side===1&&r.transition<=0&&!r.onIsland)ctx.rotate(Math.PI);else if(r.transition>0)ctx.rotate((r.side-r.fromSide)*Math.PI*easedFlip(r));ctx.shadowColor=colors[r.i];ctx.shadowBlur=r.boost>0?23:8;ctx.font=size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji[r.i],0,0);ctx.shadowBlur=0;ctx.restore();
  if(r.transition>0){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,21+Math.sin(Math.PI*flipProgress(r))*7,0,Math.PI*2);ctx.stroke();}
  if(r.boost>0){ctx.fillStyle='#77f4c9';for(let k=1;k<=3;k++){ctx.globalAlpha=.45/k;ctx.beginPath();ctx.arc(px-k*13,py+((k%2)*9-5),5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
