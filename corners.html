@@ -4,18 +4,18 @@
 <div class="wrap"><div class="score" id="score"></div><div class="board" id="board"><canvas id="field" width="900" height="600" aria-label="Гонка с прыжками между полом и потолком"></canvas><div class="touch" id="touch"><button data-player="0" aria-label="Прыжок игрока 1"></button><button data-player="1" aria-label="Прыжок игрока 2"></button><button data-player="2" aria-label="Прыжок игрока 3"></button><button data-player="3" aria-label="Прыжок игрока 4"></button></div></div><p class="hint" id="hint">Нажми свою часть экрана — петушок плавно перелетит с пола на потолок или обратно. 🟢 Ускорение · 🟠 Замедление · ⛰️ Кочки · 🏝️ Острова с бонусом. Никто не погибает!</p><p class="small" style="text-align:center">На компьютере: клавиши 1, 2, 3, 4 · Побеждает тот, кто первым достиг финиша. Последний решает задачу.</p></div>
 <div class="overlay" id="overlay"><div class="card"><h2 id="title">🐓 Гонка по стенам</h2><p id="description">Выбери 1–4 игроков и режим трассы. Петушки бегут сами, а нажатие переносит их с пола на потолок и обратно. Избегай кочек и замедляющих зон, собирай ускорения. Финиш есть, выбывания нет!</p>
 <div id="setup"><h3>Сколько игроков?</h3><div class="counts" id="counts"><button data-count="1">1</button><button data-count="2">2</button><button data-count="3">3</button><button data-count="4">4</button></div>
-<div class="row"><label>Режим трассы<select id="mode"><option value="shared" selected>🌍 Общая трасса</option><option value="separate">🛣️ Своя трасса у каждого</option></select></label><label>Математика<select id="difficulty"><option value="all">Все темы сборника</option><option value="easy">1–3 класс</option><option value="normal">4–6 класс</option><option value="hard">Сложные задачи</option></select></label></div><p class="small">Если людей меньше четырёх, остальные места займут боты. В режиме общей трассы все видят соперников, в индивидуальном — каждый свою дорожку.</p></div>
+<div class="row"><label>Соперники<select id="bots"><option value="off" selected>Без ботов</option><option value="on">С ботами (до 4)</option></select></label><label>Режим трассы<select id="mode"><option value="shared" selected>🌍 Общая трасса</option><option value="separate">🛣️ Своя трасса у каждого</option></select></label><label>Математика<select id="difficulty"><option value="all">Все темы сборника</option><option value="easy">1–3 класс</option><option value="normal">4–6 класс</option><option value="hard">Сложные задачи</option></select></label></div><p class="small">По умолчанию играют только выбранные люди. Ботов можно включить отдельно. В режиме общей трассы все видят соперников, в индивидуальном — каждый свою дорожку.</p></div>
 <div id="quiz" hidden><p id="topic"></p><h2 id="question"></h2><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div></div>
 <button class="primary" id="continue" disabled>▶ Старт</button></div></div><script>
 (()=>{'use strict';
 const $=s=>document.querySelector(s),canvas=$('#field'),ctx=canvas.getContext('2d'),overlay=$('#overlay');
-const W=900,H=600,FINISH=3600,BASE_SPEED=205,FLIP_TIME=.48,colors=['#ff696e','#ffda66','#69e2a2','#6baaff'],names=['Красный','Жёлтый','Зелёный','Синий'],emoji=['🐓','🐥','🐤','🐔'];
+const W=900,H=600,FINISH=9000,BASE_SPEED=205,FLIP_TIME=.48,colors=['#ff696e','#ffda66','#69e2a2','#6baaff'],names=['Красный','Жёлтый','Зелёный','Синий'],emoji=['🐓','🐥','🐤','🐔'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a,choose=a=>a[rand(0,a.length-1)],shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
-let count=0,mode='shared',phase='setup',runners=[],features=[],islands=[],last=0,elapsed=0,ranking=[],question=null,loser=-1;
-function generateTrack(){features=[];islands=[{start:870,end:1180},{start:1790,end:2140},{start:2810,end:3170}];for(let x=270;x<FINISH-120;x+=145){if(islands.some(p=>x>p.start-65&&x<p.end+65))continue;const type=x<800?choose(['slow','boost','bump']):choose(['slow','slow','boost','bump','bump']);features.push({x,type,side:rand(0,1)});}}
-function makeRunner(i){return{i,x:0,side:0,transition:0,fromSide:0,flipTime:0,boost:0,slow:0,stumble:0,finished:false,place:0,prev:-1,bumps:0,islandHits:0};}
-function reset(){mode=$('#mode').value;runners=Array.from({length:4},(_,i)=>makeRunner(i));ranking=[];elapsed=0;generateTrack();phase='play';overlay.hidden=true;updateScore();}
-function updateScore(){$('#score').innerHTML=runners.map((r,i)=>'<span style="color:'+colors[i]+'">'+emoji[i]+' '+(i<count?'Игрок '+(i+1):'Бот '+(i+1))+' · '+(r.finished?'🏁 '+r.place+' место':Math.min(100,Math.round(r.x/FINISH*100))+'%')+'</span>').join('');}
+let count=0,withBots=false,mode='shared',phase='setup',runners=[],features=[],islands=[],last=0,elapsed=0,ranking=[],question=null,loser=-1;
+function generateTrack(){features=[];islands=[{start:1100,end:1600},{start:3050,end:3600},{start:5050,end:5630},{start:7350,end:7900}];for(let x=290;x<FINISH-120;x+=180){if(islands.some(p=>x>p.start-55&&x<p.end+55))continue;const type=x<1000?choose(['slow','boost','bump']):choose(['slow','slow','boost','bump','bump']);features.push({x,type,side:rand(0,1)});}}
+function makeRunner(i){return{i,x:0,side:0,transition:0,fromSide:0,flipTime:0,boost:0,slow:0,stumble:0,finished:false,place:0,prev:-1,bumps:0,islandHits:0,halt:0,onIsland:false};}
+function reset(){mode=$('#mode').value;withBots=$('#bots').value==='on';runners=Array.from({length:withBots?4:count},(_,i)=>makeRunner(i));ranking=[];elapsed=0;generateTrack();phase='play';overlay.hidden=true;updateScore();}
+function updateScore(){$('#score').innerHTML=runners.map((r,i)=>'<span style="color:'+colors[i]+'">'+emoji[i]+' '+(i<count?'Игрок '+(i+1):'Бот '+(i+1))+' · '+(r.finished?'🏁 '+r.place+' место':r.halt>0?'⛔ Стоп':Math.min(100,Math.round(r.x/FINISH*100))+'%')+'</span>').join('');}
 function jump(i){const r=runners[i];if(phase!=='play'||!r||r.finished||i>=count||r.transition>0)return false;r.fromSide=r.side;r.side=1-r.side;r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;return true;}
 const buttons=[...document.querySelectorAll('[data-player]')];buttons.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();jump(Number(b.dataset.player));}));
 canvas.addEventListener('pointerdown',e=>{e.preventDefault();const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width,y=(e.clientY-rect.top)/rect.height;const i=(y>=.5?2:0)+(x>=.5?1:0);jump(i);});
@@ -53,15 +53,18 @@ for(const r of runners){if(r.finished)continue;
 r.transition=Math.max(0,r.transition-dt);r.boost=Math.max(0,r.boost-dt);r.slow=Math.max(0,r.slow-dt);r.stumble=Math.max(0,r.stumble-dt);
 const upcoming=features.find(f=>f.x>r.x+8&&f.x<r.x+125);
 if(r.i>=count&&upcoming&&upcoming.side===r.side&&upcoming.type!=='boost'&&r.transition<=0){if(Math.random()<.06){r.fromSide=r.side;r.side=1-r.side;r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;}}
-const speed=BASE_SPEED*(r.boost>0?1.62:1)*(r.slow>0?.53:1)*(r.stumble>0?.38:1);
+r.halt=Math.max(0,r.halt-dt);const speed=r.halt>0?0:BASE_SPEED*(r.boost>0?1.62:1)*(r.slow>0?.53:1)*(r.stumble>0?.38:1);
 const oldX=r.x;r.x=Math.min(FINISH,r.x+speed*dt);
 // Floating islands form a third, optional middle route: flip through the center
 // at the island's entrance to catch its speed boost. Missing it is never fatal.
-for(let k=0;k<islands.length;k++){const p=islands[k];if(oldX<p.start&&r.x>=p.start&&r.transition>0&&r.transition<FLIP_TIME*.8){r.boost=Math.max(r.boost,2.2);r.islandHits++;}}
-for(let k=0;k<features.length;k++){const f=features[k],at=mode==='shared'?f.x:f.x+(r.i*37)%105;if(at>oldX&&at<=r.x&&f.side===r.side&&r.transition<=0){if(f.type==='boost'){r.boost=1.65;r.slow=0;}else if(f.type==='slow'){r.slow=1.65;r.boost=0;}else{r.stumble=.9;r.bumps++;}r.prev=k;}}
+for(let k=0;k<islands.length;k++){const p=islands[k];
+ if(oldX<p.start&&r.x>=p.start&&r.transition>0&&r.transition<FLIP_TIME*.8){r.onIsland=true;r.boost=Math.max(r.boost,1.8);r.islandHits++;}
+ if(r.x>=p.end&&oldX<p.end)r.onIsland=false;
+}
+for(let k=0;k<features.length;k++){const f=features[k],at=mode==='shared'?f.x:f.x+(r.i*37)%105;if(at>oldX&&at<=r.x&&f.side===r.side&&r.transition<=0){if(f.type==='boost'){r.boost=1.65;r.slow=0;}else if(f.type==='slow'){r.slow=1.65;r.boost=0;}else{r.stumble=1.15;r.halt=1.35;r.bumps++;}r.prev=k;}}
 if(r.x>=FINISH){r.finished=true;r.place=ranking.length+1;ranking.push(r.i);}
 }
-updateScore();if(ranking.length===4)finish();}
+updateScore();if(ranking.length===runners.length)finish();}
 function featureAt(f,i){return mode==='shared'?f.x:f.x+(i*37)%105;}
 // A jump is a smooth gravity flip: easing + a visible airborne arc.
 // During the flip the runner is above the hazards; obstacles are resolved on landing.
@@ -100,6 +103,6 @@ ctx.strokeStyle='#ffffff70';ctx.setLineDash([8,12]);ctx.beginPath();ctx.moveTo(W
 function frame(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 $('#continue').addEventListener('click',()=>{if(phase==='setup'||phase==='answered'||phase==='results'){if(!count)count=2;$('#quiz').hidden=true;$('#setup').hidden=true;reset();}});
 $('#restart').addEventListener('click',()=>{phase='setup';$('#title').textContent='🐓 Гонка по стенам';$('#description').textContent='Выбери игроков и режим трассы. Никто не погибает: кочки и липкие участки только замедляют, ускорители помогают. Перелёт между поверхностями защищает от препятствий. Последний на финише решает задачу.';$('#setup').hidden=false;$('#quiz').hidden=true;$('#continue').hidden=false;$('#continue').disabled=count===0;$('#continue').textContent='▶ Старт';overlay.hidden=false;});
-window.__cornerTest={state:()=>({phase,count,mode,ranking:[...ranking],runners:runners.map(r=>({...r})),question,features:features.length,islands:islands.map(p=>({...p})),flipProgress:runners.map(flipProgress),runnerHeight:(i)=>runnerHeight(runners[i],475+terrainWave(runners[i].x),125-terrainWave(runners[i].x),18+runners[i].i*7)}),jump,update,finishRace:()=>{if(phase!=='play')return;for(const r of runners){r.x=FINISH;r.finished=true;r.place=r.i+1;}ranking=[0,1,2,3];finish();},answer:v=>{const b=[...$('#answers').querySelectorAll('button')].find(b=>Number(b.textContent)===v);if(b)b.click();}};
+window.__cornerTest={state:()=>({phase,count,mode,ranking:[...ranking],runners:runners.map(r=>({...r})),question,withBots,finish:FINISH,features:features.length,islands:islands.map(p=>({...p})),flipProgress:runners.map(flipProgress),runnerHeight:(i)=>runnerHeight(runners[i],475+terrainWave(runners[i].x),125-terrainWave(runners[i].x),18+runners[i].i*7)}),jump,update,finishRace:()=>{if(phase!=='play')return;for(const r of runners){r.x=FINISH;r.finished=true;r.place=r.i+1;}ranking=[0,1,2,3];finish();},answer:v=>{const b=[...$('#answers').querySelectorAll('button')].find(b=>Number(b.textContent)===v);if(b)b.click();}};
 })();
 </script></body></html>
