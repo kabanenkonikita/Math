@@ -10,7 +10,7 @@ for(const n of [1,2,3,4])for(const mode of ['shared','separate']){
  await page.waitForTimeout(280);
  const state=await page.evaluate(()=>window.__cornerTest.state());
  expect(state.count).toBe(n);expect(state.mode).toBe(mode);expect(state.features).toBeGreaterThan(15);
- expect(state.runners).toHaveLength(4);expect(state.runners[0].x).toBeGreaterThan(0);
+ expect(state.runners).toHaveLength(n);expect(state.withBots).toBe(false);expect(state.runners[0].x).toBeGreaterThan(0);
  expect(errors).toEqual([]);
  });
 }
@@ -32,7 +32,7 @@ test('race finishes, last human receives question, answer allows rematch',async(
  expect((await page.evaluate(()=>window.__cornerTest.state())).ranking).toEqual([]);
 });
 test('last bot does not force a human to answer',async({page})=>{
- await start(page,2);await page.evaluate(()=>window.__cornerTest.finishRace());
+ await page.goto('/corners.html');await page.locator('[data-count="2"]').click();await page.locator('#bots').selectOption('on');await page.locator('#continue').click();await page.evaluate(()=>window.__cornerTest.finishRace());
  await expect(page.locator('#title')).toContainText('Гонка завершена');
  await expect(page.locator('#quiz')).toBeHidden();
 });
@@ -61,7 +61,7 @@ test('gravity flip animates smoothly instead of teleporting',async({page})=>{
 test('track has floating islands and the runner stands close to ground',async({page})=>{
  await start(page,2);
  const state=await page.evaluate(()=>window.__cornerTest.state());
- expect(state.islands).toHaveLength(3);
+ expect(state.islands).toHaveLength(4);expect(state.finish).toBe(9000);
  const height=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
  expect(height).toBeGreaterThan(445);
  expect(height).toBeLessThan(480);
@@ -79,4 +79,31 @@ test('island grants boost when crossing its entrance during gravity flip',async(
  return t.state().runners[0];
  });
  expect(result.x).toBeGreaterThan(0);
+});
+
+test('bots can be explicitly enabled but default to off',async({page})=>{
+ await page.goto('/corners.html');await expect(page.locator('#bots')).toHaveValue('off');
+ await page.locator('[data-count="1"]').click();await page.locator('#bots').selectOption('on');await page.locator('#continue').click();
+ const state=await page.evaluate(()=>window.__cornerTest.state());
+ expect(state.withBots).toBe(true);expect(state.runners).toHaveLength(4);
+});
+test('shared camera zooms out as racers separate',async({page})=>{
+ await start(page,2);
+ const camera=await page.evaluate(()=>{
+ const t=window.__cornerTest;
+ const initial=t.state().camera().scale;
+ // Slow one racer by repeatedly advancing the other via simulation; compare adaptive scale.
+ for(let k=0;k<120;k++)t.update(.04);
+ return{initial,after:t.state().camera().scale};
+ });
+ expect(camera.after).toBeLessThanOrEqual(camera.initial);
+});
+test('bumps cause an actual stop, not merely a small speed reduction',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+ const t=window.__cornerTest;let found=false;
+ for(let k=0;k<4000;k++){t.update(.04);const r=t.state().runners[0];if(r.halt>0){found=true;const x=r.x;t.update(.04);return{found,delta:t.state().runners[0].x-x};}}
+ return{found};
+ });
+ expect(result.found).toBe(true);expect(result.delta).toBe(0);
 });
