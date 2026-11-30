@@ -40,3 +40,20 @@ test('main menu links to racing game',async({page})=>{
  await page.goto('/');await expect(page.locator('#appLoader')).toBeHidden({timeout:12000});
  await expect(page.locator('a[href="corners.html"]')).toBeVisible();
 });
+
+test('gravity flip animates smoothly instead of teleporting',async({page})=>{
+ await start(page,2);
+ const before=await page.evaluate(()=>window.__cornerTest.state().runners[0]);
+ expect(before.side).toBe(0);
+ await page.evaluate(()=>window.__cornerTest.jump(0));
+ const started=await page.evaluate(()=>({state:window.__cornerTest.state(),height:window.__cornerTest.runnerHeight(0)}));
+ expect(started.state.runners[0].transition).toBeGreaterThan(.4);
+ expect(started.height).toBeGreaterThan(300);
+ await page.evaluate(()=>window.__cornerTest.update(.24));
+ const mid=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
+ expect(mid).toBeLessThan(started.height);
+ expect(mid).toBeGreaterThan(130);
+ await page.evaluate(()=>window.__cornerTest.update(.25));
+ const end=await page.evaluate(()=>window.__cornerTest.runnerHeight(0));
+ expect(end).toBeCloseTo(170,0);
+});
