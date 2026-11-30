@@ -1,70 +1,42 @@
-const {test,expect,devices}=require('@playwright/test');
-for(const n of [1,2,3,4]){
- test('four corners: start with '+n+' player(s)',async({page})=>{
- const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/corners.html');
- await expect(page.locator('#continue')).toBeDisabled();
- await page.locator('[data-count="'+n+'"]').click();
- await expect(page.locator('#continue')).toBeEnabled();
- await page.locator('#continue').click();
- await expect(page.locator('#overlay')).toBeHidden();
- expect((await page.evaluate(()=>window.__cornerTest.state())).count).toBe(n);
+const {test,expect}=require('@playwright/test');
+async function start(page,count=2,mode='shared'){
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/corners.html');await page.locator('[data-count="'+count+'"]').click();await page.locator('#mode').selectOption(mode);await page.locator('#continue').click();
+ await expect(page.locator('#overlay')).toBeHidden();return errors;
+}
+for(const n of [1,2,3,4])for(const mode of ['shared','separate']){
+ test(n+' players '+mode+' starts, all runners move, no JS errors',async({page})=>{
+ const errors=await start(page,n,mode);
+ await page.waitForTimeout(280);
+ const state=await page.evaluate(()=>window.__cornerTest.state());
+ expect(state.count).toBe(n);expect(state.mode).toBe(mode);expect(state.features).toBeGreaterThan(15);
+ expect(state.runners).toHaveLength(4);expect(state.runners[0].x).toBeGreaterThan(0);
  expect(errors).toEqual([]);
  });
 }
-test('loser must solve a problem before the round continues',async({page})=>{
- await page.goto('/corners.html');await page.locator('[data-count="2"]').click();await page.locator('#continue').click();
- await page.evaluate(()=>window.__cornerTest.miss(0));
- await expect(page.locator('#overlay')).toBeVisible();
- await expect(page.locator('#title')).toContainText('Красный');
- const q=await page.evaluate(()=>window.__cornerTest.state().question);
- expect(q.options).toHaveLength(4);
- await page.evaluate(v=>window.__cornerTest.answer(v),q.options.find(v=>v!==q.answer));
+test('jump toggles gravity only for the selected human, never kills',async({page})=>{
+ await start(page,2);const before=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.side));
+ const changed=await page.evaluate(()=>window.__cornerTest.jump(0));
+ const after=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.side));
+ expect(changed).toBe(true);expect(after[0]).toBe(1-before[0]);expect(after.slice(1)).toEqual(before.slice(1));
+ expect(await page.evaluate(()=>window.__cornerTest.jump(3))).toBe(false);
+});
+test('race finishes, last human receives question, answer allows rematch',async({page})=>{
+ await start(page,4);await page.evaluate(()=>window.__cornerTest.finishRace());
+ await expect(page.locator('#overlay')).toBeVisible();await expect(page.locator('#title')).toContainText('Игрок 4');
+ const q=await page.evaluate(()=>window.__cornerTest.state().question);expect(q.options).toHaveLength(4);
+ await page.evaluate(v=>window.__cornerTest.answer(v),q.options.find(x=>x!==q.answer));
  await expect(page.locator('#feedback')).toContainText('Попробуй');
  await page.evaluate(v=>window.__cornerTest.answer(v),q.answer);
- await expect(page.locator('#continue')).toBeVisible();
  await page.locator('#continue').click();await expect(page.locator('#overlay')).toBeHidden();
+ expect((await page.evaluate(()=>window.__cornerTest.state())).ranking).toEqual([]);
 });
-test('bot missing a ball does not force a human to solve its question',async({page})=>{
- await page.goto('/corners.html');await page.locator('[data-count="1"]').click();await page.locator('#continue').click();
- await page.evaluate(()=>window.__cornerTest.miss(3));
- await expect(page.locator('#overlay')).toBeHidden();
- await expect.poll(()=>page.evaluate(()=>window.__cornerTest.state().phase),{timeout:3000}).toBe('play');
+test('last bot does not force a human to answer',async({page})=>{
+ await start(page,2);await page.evaluate(()=>window.__cornerTest.finishRace());
+ await expect(page.locator('#title')).toContainText('Гонка завершена');
+ await expect(page.locator('#quiz')).toBeHidden();
 });
-test('all collection topics are represented in the question bank',async({page})=>{
- await page.goto('/corners.html');
- const content=await page.locator('script').last().textContent();
- for(const topic of ['arithmetic','multiply','divide','negative','modulus','powers','factorial','fibonacci','coordinate','signs','percent','fraction','geometry','area','volume','angles','equation','sequence','prime','rounding'])expect(content).toContain(topic+':');
-});
-test('new game is linked in Math home',async({page})=>{
+test('main menu links to racing game',async({page})=>{
  await page.goto('/');await expect(page.locator('#appLoader')).toBeHidden({timeout:12000});
  await expect(page.locator('a[href="corners.html"]')).toBeVisible();
-});
-
-test('ball can target all four corners and changes axis after successful returns',async({page})=>{
- await page.goto('/corners.html');await page.locator('[data-count="4"]').click();await page.locator('#continue').click();
- const seen=await page.evaluate(()=>{
-  const api=window.__cornerTest;const corners=new Set();const paths=new Set();
-  for(let i=0;i<120;i++){api.serve();let state=api.state();corners.add(state.target);
-   for(let j=0;j<8;j++){api.reflect(state.target);state=api.state();corners.add(state.target);
-    paths.add(Math.sign(state.ball.vx)+','+Math.sign(state.ball.vy));}
-  }
-  return {corners:[...corners],paths:[...paths]};
- });
- expect(seen.corners.sort()).toEqual([0,1,2,3]);
- expect(seen.paths.length).toBeGreaterThanOrEqual(4);
-});
-
-test('racing game: touching a player quadrant changes only their lane',async({page})=>{
- await page.goto('/corners.html');await page.locator('[data-count="4"]').click();await page.locator('#continue').click();
- const before=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.lane));
- await page.evaluate(()=>window.__cornerTest.press(2));
- const after=await page.evaluate(()=>window.__cornerTest.state().runners.map(r=>r.lane));
- expect(after[2]).toBe(1-before[2]);
- for(const i of [0,1,3])expect(after[i]).toBe(before[i]);
-});
-test('racing game: obstacle course advances in active gameplay',async({page})=>{
- await page.goto('/corners.html');await page.locator('[data-count="1"]').click();await page.locator('#continue').click();
- await page.waitForTimeout(450);
- const state=await page.evaluate(()=>window.__cornerTest.state());
- expect(state.runners[0].meters).toBeGreaterThan(0);
 });
