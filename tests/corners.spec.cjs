@@ -90,9 +90,9 @@ test('bots can be explicitly enabled but default to off',async({page})=>{
 test('shared camera zooms out as racers separate',async({page})=>{
  await start(page,2);
  const camera=await page.evaluate(()=>{
- const t=window.__cornerTest,initial=t.state().camera().scale;
+ const t=window.__cornerTest,initial=t.camera().scale;
  t.debugSet(0,{x:120});t.debugSet(1,{x:2100});
- return{initial,after:t.state().camera().scale};
+ return{initial,after:t.camera().scale};
  });
  expect(camera.after).toBeLessThan(camera.initial);
 });
