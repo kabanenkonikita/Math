@@ -43,3 +43,40 @@ test('mobile Bounce: joystick drag does not jump and jump button works',async({b
  expect(failures).toEqual([]);
  await context.close();
 });
+
+// Every screen must have a direct escape; no lesson, answer or continue action required.
+for(const chapter of [12,13,14,15,16,17,18,19,20,21]){
+ test('chapter '+chapter+' initial tutorial has immediate Home escape',async({page})=>{
+  const failures=errors(page);
+  await prepare(page,chapter);
+  await page.locator('#go').click();
+  const home=page.locator('#globalGameMenu');
+  await expect(home).toBeVisible();
+  await expect(home).toBeEnabled();
+  await home.click();
+  await expect(page.locator('#go')).toBeVisible();
+  await expect(home).toBeHidden();
+  expect(failures).toEqual([]);
+ });
+}
+for(const chapter of [1,9,12,15,19,21]){
+ test('chapter '+chapter+' Home works from pause overlay',async({page})=>{
+  await prepare(page,chapter);
+  await page.locator('#go').click();
+  await expect(page.locator('#globalGameMenu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pauseModal')).toBeVisible();
+  await page.locator('#globalGameMenu').click();
+  await expect(page.locator('#go')).toBeVisible();
+  await expect(page.locator('#pauseModal')).toBeHidden();
+ });
+}
+for(const chapter of [12,15,19,21]){
+ test('chapter '+chapter+' direct launch from home card retains Home escape',async({page})=>{
+  await prepare(page,chapter);
+  await page.locator('[data-mat-level="'+chapter+'"]').click();
+  await expect(page.locator('#globalGameMenu')).toBeVisible();
+  await page.locator('#globalGameMenu').click();
+  await expect(page.locator('#go')).toBeVisible();
+ });
+}
