@@ -3401,14 +3401,14 @@ function intro(){
  <div class="mat-grid" id="matGameGrid">${gameGrid([...Array.from({length:18},(_,i)=>i+1),21,19,20])}</div>
  <details class="home-details"><summary>⚙️ Настройки и проверка глав</summary><div class="home-details-content"><p>Тестовый режим нужен для проверки отдельных глав. Он не заменяет обычное прохождение.</p><button class="btn blue" id="testModeToggle">${state.testMode?'🔒 Выключить тестовый режим':'🧪 Включить тестовый режим'}</button><button class="btn blue" id="transfer">📋 Перенос сохранения</button></div></details>
  <details class="home-details home-danger"><summary>🗑️ Сброс прогресса</summary><div class="home-details-content"><p>Осторожно: удалятся достижения всех глав на этом устройстве.</p><button class="btn red" id="restart">Удалить весь прогресс</button></div></details>`);
- panel.querySelector('#go').onclick=()=>{if(level>=19){close();geoStart()}else if(level>=13&&!progress.tutorialDone){academyLesson(0)}else if(level===12&&!progress.tutorialDone){coordLesson(0)}else{close();keys={}}};
+ panel.querySelector('#go').onclick=()=>{document.body.classList.remove('at-home');if(level>=19){close();geoStart()}else if(level>=13&&!progress.tutorialDone){academyLesson(0)}else if(level===12&&!progress.tutorialDone){coordLesson(0)}else{close();keys={}}};
  panel.querySelector('#introReplay').onclick=replayChapter;
  panel.querySelector('#testModeToggle').onclick=()=>{state.testMode=!state.testMode;save();intro()};
  panel.querySelector('#transfer').onclick=showTransferMenu;
  const matGrid=panel.querySelector('#matGameGrid');
  const renderMatTab=(tab)=>{const ids=tab==='arcade'?Array.from({length:11},(_,i)=>i+1):tab==='math'?[...Array.from({length:7},(_,i)=>i+12),21,19,20]:[...Array.from({length:18},(_,i)=>i+1),21,19,20];matGrid.innerHTML=gameGrid(ids);panel.querySelectorAll('[data-mat-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.matTab===tab)))};
  panel.querySelectorAll('[data-mat-tab]').forEach(b=>b.onclick=()=>renderMatTab(b.dataset.matTab));
- matGrid.addEventListener('click',e=>{const b=e.target.closest('[data-mat-level]');if(!b||b.disabled)return;const i=Number(b.dataset.matLevel);if(i===level){if(level>=19){close();geoStart()}else if(level>=13&&!progress.tutorialDone)academyLesson(0);else if(level===12&&!progress.tutorialDone)coordLesson(0);else close()}else changeLevel(i)});
+ matGrid.addEventListener('click',e=>{const b=e.target.closest('[data-mat-level]');if(!b||b.disabled)return;const i=Number(b.dataset.matLevel);if(i===level){document.body.classList.remove('at-home');if(level>=19){close();geoStart()}else if(level>=13&&!progress.tutorialDone)academyLesson(0);else if(level===12&&!progress.tutorialDone)coordLesson(0);else close()}else changeLevel(i)});
 
  panel.querySelector('#restart').onclick=()=>{if(confirm('Удалить весь сохранённый прогресс двадцати игр?'))reset()};
 }
