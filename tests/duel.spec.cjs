@@ -43,3 +43,19 @@ test('Pong: simultaneous touch input moves two separate paddles',async({browser}
  });expect(result.after[0]).toBeLessThan(result.before[0]);expect(result.after[1]).toBeGreaterThan(result.before[1]);
  await context.close();
 });
+
+for(const stage of ['start','play','question','answered','finished']){
+ test('Pong: Home accessible immediately in '+stage+' state',async({page})=>{
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('/duel.html');
+  if(stage!=='start')await page.locator('#continue').click();
+  if(stage==='question'||stage==='answered')await page.evaluate(()=>window.__duelTest.forceMiss(0));
+  if(stage==='answered')await page.evaluate(()=>{const q=window.__duelTest.getState().question;window.__duelTest.answer(q.answer)});
+  if(stage==='finished')for(let i=0;i<7;i++){await page.evaluate(()=>window.__duelTest.forceMiss(0));const q=await page.evaluate(()=>window.__duelTest.getState().question);await page.evaluate(a=>window.__duelTest.answer(a),q.answer);await page.locator('#continue').click()}
+  const home=page.locator('#duelHome');await expect(home).toBeVisible();
+  await expect(home).toBeEnabled();await home.click();
+  await expect(page).toHaveURL(/(?:\/|\/index\.html)$/);
+  await expect(page.locator('#go')).toBeVisible({timeout:12000});
+  expect(errors).toEqual([]);
+ });
+}
