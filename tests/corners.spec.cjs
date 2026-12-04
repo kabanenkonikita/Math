@@ -147,3 +147,49 @@ test('touch regions display the colors and labels of selected players',async({pa
  await expect(buttons.nth(3)).toBeHidden();
  expect(await buttons.nth(0).evaluate(el=>getComputedStyle(el).color)).not.toBe(await buttons.nth(1).evaluate(el=>getComputedStyle(el).color));
 });
+
+
+test('hazards and boosts follow actual wavy terrain including cave depth',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+  const t=window.__cornerTest, samples=[300,1900,2200,4500,8100];
+  return samples.flatMap(x=>[0,1].map(side=>({
+   x,side,actual:t.featureY(x,side,125,475),
+   expected:t.surfaceY(x,side,125,475)+(side===0?-17:17)
+  })));
+ });
+ for(const p of result)expect(p.actual).toBeCloseTo(p.expected,7);
+ expect(result.find(p=>p.x===2200&&p.side===0).actual).toBeLessThan(450);
+});
+test('islands are wide and support both faces with distinct heights',async({page})=>{
+ await start(page,2);
+ const result=await page.evaluate(()=>{
+  const t=window.__cornerTest,p=t.state().islands[0],heights=[];
+  for(const fromSide of [0,1]){
+   t.debugSet(0,{x:p.start+200,side:1-fromSide,fromSide,transition:.25,flipTime:.48,onIsland:false,islandIndex:-1,islandFace:null,boost:0,slow:0});
+   t.update(.04);
+   heights.push({face:t.state().runners[0].islandFace,y:t.runnerHeight(0),onIsland:t.state().runners[0].onIsland});
+  }
+  return{width:p.end-p.start,heights};
+ });
+ expect(result.width).toBeGreaterThanOrEqual(780);
+ expect(result.heights[0].face).toBe('bottom');
+ expect(result.heights[1].face).toBe('top');
+ expect(result.heights[0].y).toBeGreaterThan(result.heights[1].y+50);
+ expect(result.heights.every(h=>h.onIsland)).toBe(true);
+});
+test('leaving either island face flips toward its corresponding wall',async({page})=>{
+ await start(page,2);
+ const faces=await page.evaluate(()=>{
+  const t=window.__cornerTest,p=t.state().islands[0],out=[];
+  for(const face of ['top','bottom']){
+   t.debugSet(0,{x:p.start+200,side:0,transition:0,onIsland:true,islandIndex:0,islandFace:face});
+   const before=t.runnerHeight(0);t.jump(0);
+   out.push({face,before,after:t.state().runners[0]});
+  }
+  return out;
+ });
+ expect(faces[0].after.side).toBe(1);
+ expect(faces[1].after.side).toBe(0);
+ expect(faces.every(v=>!v.after.onIsland&&v.after.transition>0)).toBe(true);
+});

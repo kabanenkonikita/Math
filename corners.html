@@ -15,11 +15,11 @@ let cameraSmooth=0,zoomSmooth=.9;let count=0,withBots=false,mode='shared',phase=
 const caves=[{start:1850,end:2680},{start:4350,end:5180},{start:7900,end:8750},{start:9900,end:10600}];
 function caveAt(x){return caves.find(c=>x>=c.start&&x<=c.end);}
 function caveDepth(x){let d=0;for(const c of caves){const ramp=180;d=Math.max(d,Math.min(1,(x-c.start)/ramp,(c.end-x)/ramp));}return Math.max(0,d);}
-function generateTrack(){features=[];islands=[{start:950,end:1550},{start:3100,end:3760},{start:5550,end:6230},{start:7080,end:7650},{start:9050,end:9680}];for(let x=290;x<FINISH-120;x+=185){if(islands.some(p=>x>p.start-65&&x<p.end+65))continue;const inCave=!!caveAt(x);const type=x<1000?choose(['slow','boost','bump']):inCave?choose(['slow','boost','boost','bump']):choose(['slow','slow','boost','bump','bump']);features.push({x,type,side:rand(0,1)});}}
-function makeRunner(i){return{i,x:0,side:0,transition:0,fromSide:0,flipTime:0,boost:0,slow:0,stumble:0,finished:false,place:0,prev:-1,bumps:0,islandHits:0,halt:0,onIsland:false,islandIndex:-1,caveTime:0};}
+function generateTrack(){features=[];islands=[{start:900,end:1690},{start:3020,end:3900},{start:5450,end:6360},{start:6980,end:7800},{start:8930,end:9780}];for(let x=290;x<FINISH-120;x+=185){if(islands.some(p=>x>p.start-65&&x<p.end+65))continue;const inCave=!!caveAt(x);const type=x<1000?choose(['slow','boost','bump']):inCave?choose(['slow','boost','boost','bump']):choose(['slow','slow','boost','bump','bump']);features.push({x,type,side:rand(0,1)});}}
+function makeRunner(i){return{i,x:0,side:0,transition:0,fromSide:0,flipTime:0,boost:0,slow:0,stumble:0,finished:false,place:0,prev:-1,bumps:0,islandHits:0,halt:0,onIsland:false,islandIndex:-1,islandFace:null,caveTime:0};}
 function reset(){mode=$('#mode').value;withBots=$('#bots').value==='on';runners=Array.from({length:withBots?4:count},(_,i)=>makeRunner(i));ranking=[];elapsed=0;cameraSmooth=0;zoomSmooth=.9;generateTrack();phase='play';overlay.hidden=true;updateScore();}
 function updateScore(){$('#score').innerHTML=runners.map((r,i)=>'<span style="color:'+colors[i]+'">'+emoji[i]+' '+(i<count?'Игрок '+(i+1):'Бот '+(i+1))+' · '+(r.finished?'🏁 '+r.place+' место':r.halt>0?'⛔ Стоп':Math.min(100,Math.round(r.x/FINISH*100))+'%')+'</span>').join('');}
-function jump(i){const r=runners[i];if(phase!=='play'||!r||r.finished||i>=count||r.transition>0)return false;if(r.onIsland){r.onIsland=false;r.islandIndex=-1;r.fromSide=2;r.side=r.side===0?1:0;}else{r.fromSide=r.side;r.side=1-r.side;}r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;return true;}
+function jump(i){const r=runners[i];if(phase!=='play'||!r||r.finished||i>=count||r.transition>0)return false;if(r.onIsland){r.onIsland=false;r.islandIndex=-1;r.fromSide=2;r.side=r.islandFace==='top'?1:0;r.islandFace=null;}else{r.fromSide=r.side;r.side=1-r.side;}r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;return true;}
 const buttons=[...document.querySelectorAll('[data-player]')];buttons.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();jump(Number(b.dataset.player));}));
 
 addEventListener('keydown',e=>{if(!e.repeat&&/^Digit[1-4]$/.test(e.code)){e.preventDefault();jump(Number(e.code.slice(-1))-1);}});
@@ -62,13 +62,13 @@ const oldX=r.x;r.x=Math.min(FINISH,r.x+speed*dt);
 // Land on the middle island by crossing its height from either direction.
 // A crossing may happen anywhere above the platform, not just at its entrance.
 for(let k=0;k<islands.length;k++){const p=islands[k];
- if(r.onIsland&&r.islandIndex===k){if(r.x>=p.end){r.onIsland=false;r.islandIndex=-1;r.fromSide=2;r.side=0;r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;}continue;}
+ if(r.onIsland&&r.islandIndex===k){if(r.x>=p.end){r.onIsland=false;r.islandIndex=-1;r.fromSide=2;r.side=r.islandFace==='top'?1:0;r.islandFace=null;r.transition=FLIP_TIME;r.flipTime=FLIP_TIME;}continue;}
  if(r.onIsland||r.transition<=0||r.x<p.start+12||r.x>p.end-12)continue;
  const oldProgress=clamp(1-(r.transition+dt)/FLIP_TIME,0,1);
  const newProgress=flipProgress(r);
  // The midpoint of the flight is the platform's physical landing plane.
  if(oldProgress<=.5&&newProgress>=.5){
-  r.onIsland=true;r.islandIndex=k;r.transition=0;r.fromSide=2;
+  r.onIsland=true;r.islandIndex=k;r.islandFace=r.fromSide===0?'bottom':'top';r.transition=0;r.fromSide=2;
   r.boost=Math.max(r.boost,2.7);r.slow=0;r.islandHits++;
  }
 }
@@ -81,8 +81,8 @@ function featureAt(f,i){return mode==='shared'?f.x:f.x+(i*37)%105;}
 // During the flip the runner is above the hazards; obstacles are resolved on landing.
 function flipProgress(r){return r.flipTime>0?clamp(1-r.transition/r.flipTime,0,1):1;}
 function easedFlip(r){const t=flipProgress(r);return t*t*(3-2*t);}
-function runnerHeight(r,ground,ceiling,offset){if(r.onIsland)return (ground+ceiling)/2-20;const a=r.fromSide===2?(ground+ceiling)/2-20:r.fromSide===0?ground-offset:ceiling+offset,b=r.side===0?ground-offset:ceiling+offset;return a+(b-a)*easedFlip(r)-Math.sin(Math.PI*flipProgress(r))*18;}
-function paintRunner(r,px,py,size=33){ctx.save();ctx.translate(px,py);if(r.side===1&&r.transition<=0&&!r.onIsland)ctx.rotate(Math.PI);else if(r.transition>0)ctx.rotate((r.side-r.fromSide)*Math.PI*easedFlip(r));ctx.shadowColor=colors[r.i];ctx.shadowBlur=r.boost>0?23:8;ctx.font=size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji[r.i],0,0);ctx.shadowBlur=0;ctx.restore();
+function runnerHeight(r,ground,ceiling,offset){const mid=(ground+ceiling)/2;if(r.onIsland)return r.islandFace==='bottom'?mid+33+offset:mid-4-offset;const a=r.fromSide===2?(r.islandFace==='bottom'?mid+33+offset:mid-4-offset):r.fromSide===0?ground-offset:ceiling+offset,b=r.side===0?ground-offset:ceiling+offset;return a+(b-a)*easedFlip(r)-Math.sin(Math.PI*flipProgress(r))*18;}
+function paintRunner(r,px,py,size=33){ctx.save();ctx.translate(px,py);if((r.onIsland&&r.islandFace==='bottom')||(r.side===1&&r.transition<=0&&!r.onIsland))ctx.rotate(Math.PI);else if(r.transition>0)ctx.rotate((r.side-r.fromSide)*Math.PI*easedFlip(r));ctx.shadowColor=colors[r.i];ctx.shadowBlur=r.boost>0?23:8;ctx.font=size+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji[r.i],0,0);ctx.shadowBlur=0;ctx.restore();
  if(r.transition>0){ctx.strokeStyle='#ffffffaa';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,21+Math.sin(Math.PI*flipProgress(r))*7,0,Math.PI*2);ctx.stroke();}
  if(r.boost>0){ctx.fillStyle='#77f4c9';for(let k=1;k<=3;k++){ctx.globalAlpha=.45/k;ctx.beginPath();ctx.arc(px-k*13,py+((k%2)*9-5),5,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
 }
@@ -91,6 +91,8 @@ ctx.save();ctx.fillStyle='#8ad46d';ctx.strokeStyle='#f3d7ff';ctx.lineWidth=4;ctx
 ctx.fillStyle='#214a65';ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillText('🏝️ ОСТРОВ · ⚡ УСКОРЕНИЕ',x+w/2,mid-13);
 ctx.fillStyle='#b8efff';ctx.globalAlpha=.28;for(let k=0;k<5;k++){const px=x+15+k*(w-30)/4;ctx.beginPath();ctx.arc(px,mid-28-(k%2)*8,5,0,Math.PI*2);ctx.fill();}ctx.restore();}}
 function terrainWave(world){return Math.sin(world/130)*7+Math.sin(world/53)*3;}
+function surfaceY(world,side,top,bottom){const offset=terrainWave(world)-caveDepth(world)*70;return side===0?bottom+offset:top-offset;}
+function featureY(world,side,top,bottom){return surfaceY(world,side,top,bottom)+(side===0?-17:17);}
 function paintTerrain(camera,scale,x,width,top,bottom){ctx.save();ctx.fillStyle='#3c6280';ctx.strokeStyle='#b8e3ed';ctx.lineWidth=4;
 for(const side of [0,1]){ctx.beginPath();const base=side===0?bottom:top;ctx.moveTo(x,side===0?bottom+100:top-100);for(let px=0;px<=width+8;px+=8){const world=camera+px/scale,offset=terrainWave(world);ctx.lineTo(x+px,base+(side===0?offset:-offset)+(side===0?-1:1)*caveDepth(world)*70);}ctx.lineTo(x+width,side===0?bottom+100:top-100);ctx.closePath();ctx.fill();ctx.stroke();}
 ctx.restore();}
@@ -98,8 +100,8 @@ function paintCaves(camera,scale,x,w,top,bottom){ctx.save();for(const c of caves
 function paintMinimap(){const x=85,y=567,w=730,h=12;ctx.save();ctx.fillStyle='#091629dd';ctx.beginPath();ctx.roundRect(x-12,y-13,w+24,36,12);ctx.fill();ctx.fillStyle='#7599b3';ctx.fillRect(x,y,w,h);for(const c of caves){ctx.fillStyle='#d49a62';ctx.fillRect(x+c.start/FINISH*w,y,(c.end-c.start)/FINISH*w,h);}for(const p of islands){ctx.fillStyle='#80d56e';ctx.fillRect(x+p.start/FINISH*w,y,(p.end-p.start)/FINISH*w,h);}for(const r of runners){ctx.fillStyle=colors[r.i];ctx.beginPath();ctx.arc(x+r.x/FINISH*w,y+h/2,6,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#fff';ctx.font='bold 12px system-ui';ctx.textAlign='right';ctx.fillText('🏁',x+w+22,y+10);ctx.restore();}
 function laneView(x,y,w,h,i,camera){const r=runners[i];ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='#17345a';ctx.fillRect(x,y,w,h);
 const ground=y+h*.8,ceiling=y+h*.2;paintTerrain(camera,.8,x,w,ceiling,ground);paintCaves(camera,.8,x,w,ceiling,ground);paintIsland(camera,.8,x,ceiling,ground);
-ctx.strokeStyle='#b3d7f6';ctx.lineWidth=5;for(const yy of [ceiling,ground]){ctx.beginPath();ctx.moveTo(x,yy);ctx.lineTo(x+w,yy);ctx.stroke();}
-for(const f of features){const fx=x+(featureAt(f,i)-camera)*.8;if(fx<x-40||fx>x+w+40)continue;const fy=f.side===0?ground-17:ceiling+17;
+ctx.strokeStyle='#b3d7f6';ctx.lineWidth=5;/* Terrain itself is the collision surface: do not draw misleading flat rails. */
+for(const f of features){const fx=x+(featureAt(f,i)-camera)*.8;if(fx<x-40||fx>x+w+40)continue;const fy=featureY(featureAt(f,i),f.side,ceiling,ground);
 ctx.fillStyle=f.type==='boost'?'#46dc91':f.type==='slow'?'#ffb259':'#c28d70';ctx.beginPath();ctx.roundRect(fx-20,fy-12,40,24,8);ctx.fill();ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillStyle='#172641';ctx.fillText(f.type==='boost'?'⚡':f.type==='slow'?'≈':'▲',fx,fy+7);}
 const finishX=x+(FINISH-camera)*.8;if(finishX>=x&&finishX<=x+w){ctx.fillStyle='#fff';ctx.fillRect(finishX-4,y,8,h);ctx.font='bold 21px system-ui';ctx.fillText('🏁',finishX,y+h/2);}
 const px=x+(r.x-camera)*.8,py=runnerHeight(r,ground+terrainWave(r.x)-caveDepth(r.x)*70,ceiling-terrainWave(r.x)+caveDepth(r.x)*70,18);paintRunner(r,px,py,32);
@@ -110,7 +112,7 @@ if(mode==='separate'){for(let i=0;i<runners.length;i++){const cols=runners.lengt
 else{const lead=Math.max(...runners.map(r=>r.x)),trail=Math.min(...runners.map(r=>r.x)),gap=lead-trail,targetScale=Math.min(.9,Math.max(.24,750/Math.max(850,gap+180)));
 zoomSmooth+=(targetScale-zoomSmooth)*.08;const scale=zoomSmooth;
 const targetCamera=Math.max(0,(trail+lead)/2-450/scale);cameraSmooth+=(targetCamera-cameraSmooth)*.10;const camera=cameraSmooth;ctx.fillStyle='#142d4d';ctx.fillRect(0,0,W,H);const ceiling=125,ground=475;paintTerrain(camera,scale,0,W,ceiling,ground);paintCaves(camera,scale,0,W,ceiling,ground);paintIsland(camera,scale,0,ceiling,ground);
-for(const f of features){const fx=(f.x-camera)*scale;if(fx<-40||fx>W+40)continue;const fy=f.side===0?ground-17:ceiling+17;ctx.fillStyle=f.type==='boost'?'#45db92':f.type==='slow'?'#ffb46b':'#c18e74';ctx.beginPath();ctx.roundRect(fx-20,fy-14,40,28,8);ctx.fill();ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillStyle='#152741';ctx.fillText(f.type==='boost'?'⚡':f.type==='slow'?'≈':'▲',fx,fy+8);}
+for(const f of features){const fx=(f.x-camera)*scale;if(fx<-40||fx>W+40)continue;const fy=featureY(f.x,f.side,ceiling,ground);ctx.fillStyle=f.type==='boost'?'#45db92':f.type==='slow'?'#ffb46b':'#c18e74';ctx.beginPath();ctx.roundRect(fx-20,fy-14,40,28,8);ctx.fill();ctx.font='bold 23px system-ui';ctx.textAlign='center';ctx.fillStyle='#152741';ctx.fillText(f.type==='boost'?'⚡':f.type==='slow'?'≈':'▲',fx,fy+8);}
 const finishX=(FINISH-camera)*scale;if(finishX>0&&finishX<W){ctx.fillStyle='#fff';ctx.fillRect(finishX-4,ceiling,8,ground-ceiling);ctx.font='bold 28px system-ui';ctx.fillText('🏁',finishX,300);}
 for(const r of runners){const px=(r.x-camera)*scale,py=runnerHeight(r,ground+terrainWave(r.x)-caveDepth(r.x)*70,ceiling-terrainWave(r.x)+caveDepth(r.x)*70,18+r.i*7);paintRunner(r,px,py);ctx.fillStyle=colors[r.i];ctx.font='bold 15px system-ui';ctx.fillText((r.i<count?'И':'Б')+(r.i+1),px,py-25);if(r.halt>0){ctx.font='bold 22px system-ui';ctx.fillText('⛔ '+r.halt.toFixed(1)+'с',px,py-55);}}
 }
@@ -118,6 +120,6 @@ ctx.strokeStyle='#ffffff70';ctx.setLineDash([8,12]);ctx.beginPath();ctx.moveTo(W
 function frame(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 $('#continue').addEventListener('click',()=>{if(phase==='setup'||phase==='answered'||phase==='results'){if(!count)count=2;$('#quiz').hidden=true;$('#setup').hidden=true;reset();}});
 $('#restart').addEventListener('click',()=>{phase='setup';$('#title').textContent='🐓 Гонка по стенам';$('#description').textContent='Выбери игроков и режим трассы. Никто не погибает: кочки и липкие участки только замедляют, ускорители помогают. Перелёт между поверхностями защищает от препятствий. Последний на финише решает задачу.';$('#setup').hidden=false;$('#quiz').hidden=true;$('#continue').hidden=false;$('#continue').disabled=count===0;$('#continue').textContent='▶ Старт';overlay.hidden=false;});
-window.__cornerTest={state:()=>({phase,count,mode,ranking:[...ranking],runners:runners.map(r=>({...r})),question,withBots,finish:FINISH,features:features.length,islands:islands.map(p=>({...p})),caves:caves.map(c=>({...c}))}),debugSet:(i,patch)=>{if(runners[i])Object.assign(runners[i],patch);},debugFeature:(i,patch)=>{if(features[i])Object.assign(features[i],patch);},camera:()=>{const xs=runners.map(r=>r.x),gap=Math.max(...xs)-Math.min(...xs);return{gap,scale:Math.min(.9,Math.max(.24,750/Math.max(850,gap+180)))}} ,flipProgress:runners.map(flipProgress),runnerHeight:(i)=>runnerHeight(runners[i],475+terrainWave(runners[i].x)-caveDepth(runners[i].x)*70,125-terrainWave(runners[i].x)+caveDepth(runners[i].x)*70,18+runners[i].i*7),jump,update,finishRace:()=>{if(phase!=='play')return;for(const r of runners){r.x=FINISH;r.finished=true;r.place=r.i+1;}ranking=runners.map(r=>r.i);finish();},answer:v=>{const b=[...$('#answers').querySelectorAll('button')].find(b=>Number(b.textContent)===v);if(b)b.click();}};
+window.__cornerTest={state:()=>({phase,count,mode,ranking:[...ranking],runners:runners.map(r=>({...r})),question,withBots,finish:FINISH,features:features.length,islands:islands.map(p=>({...p})),caves:caves.map(c=>({...c}))}),debugSet:(i,patch)=>{if(runners[i])Object.assign(runners[i],patch);},debugFeature:(i,patch)=>{if(features[i])Object.assign(features[i],patch);},camera:()=>{const xs=runners.map(r=>r.x),gap=Math.max(...xs)-Math.min(...xs);return{gap,scale:Math.min(.9,Math.max(.24,750/Math.max(850,gap+180)))}} ,flipProgress:runners.map(flipProgress),surfaceY,featureY,runnerHeight:(i)=>runnerHeight(runners[i],475+terrainWave(runners[i].x)-caveDepth(runners[i].x)*70,125-terrainWave(runners[i].x)+caveDepth(runners[i].x)*70,18+runners[i].i*7),jump,update,finishRace:()=>{if(phase!=='play')return;for(const r of runners){r.x=FINISH;r.finished=true;r.place=r.i+1;}ranking=runners.map(r=>r.i);finish();},answer:v=>{const b=[...$('#answers').querySelectorAll('button')].find(b=>Number(b.textContent)===v);if(b)b.click();}};
 })();
 </script></body></html>
