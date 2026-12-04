@@ -66,21 +66,18 @@ test('track has floating islands and the runner stands close to ground',async({p
  expect(height).toBeGreaterThan(445);
  expect(height).toBeLessThan(480);
 });
-test('island grants boost when crossing its entrance during gravity flip',async({page})=>{
+test('island is reachable and runner can travel on it',async({page})=>{
  await start(page,2);
  const result=await page.evaluate(()=>{
- const t=window.__cornerTest,r=t.state().runners[0],island=t.state().islands[0];
- // Advance near the island using game simulation.
- for(let i=0;i<200&&t.state().runners[0].x<island.start-55;i++)t.update(.04);
- const before=t.state().runners[0];
- if(before.side===1)t.jump(0);
- t.jump(0);
- for(let i=0;i<12;i++)t.update(.04);
+ const t=window.__cornerTest,island=t.state().islands[0];
+ t.debugSet(0,{x:island.start-8,side:1,fromSide:0,transition:.2,flipTime:.48});
+ t.update(.08);
  return t.state().runners[0];
  });
- expect(result.x).toBeGreaterThan(0);
+ expect(result.onIsland).toBe(true);
+ expect(result.islandHits).toBe(1);
+ expect(result.boost).toBeGreaterThan(0);
 });
-
 test('bots can be explicitly enabled but default to off',async({page})=>{
  await page.goto('/corners.html');await expect(page.locator('#bots')).toHaveValue('off');
  await page.locator('[data-count="1"]').click();await page.locator('#bots').selectOption('on');await page.locator('#continue').click();
